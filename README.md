@@ -1,56 +1,157 @@
-# Welcome to your Expo app 👋
+# Nemi
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Nemi** es una aplicación personal multiplataforma desarrollada con **React Native**, **Expo** y **TypeScript**, enfocada en la **usabilidad**, la **contabilidad mental gamificada** y la gestión integral de **hábitos, metas 8×8 y finanzas personales** de forma 100% local.
 
-## Get started
+---
 
-1. Install dependencies
+## Características Principales
 
-   ```bash
-   npm install
-   ```
+### 1. Pantalla Hoy (`index.tsx`)
 
-2. Start the app
+- **Seguimiento diario de pasos:** Barra de progreso con meta diaria configurable y sistema de recompensa gamificada (ej. desbloquear el café del día siguiente).
+- **Sincronización con Health Connect (Android):** Lectura de pasos, sesiones de ejercicio, calorías quemadas, peso y sueño directamente desde el dispositivo.
+- **Listas desplegables inteligentes:**
+  - _Para hoy:_ Submetas diarias y semanales activas para el día actual.
+  - _Pendientes del mes:_ Tareas fijas tipo _to-do_ desde el 1.° de cada mes hasta que se marquen.
+  - _Pendientes del año:_ Tareas anuales fijas desde el 1.° de enero.
+- **Gasto rápido (FAB):** Botón flotante para registrar gastos en segundos sin salir de la pantalla principal.
+- **Resumen rápido de metas 8×8.**
 
-   ```bash
-   npx expo start
-   ```
+### 2. Metas 8×8 (`metas.tsx`)
 
-In the output, you'll find options to open the app in a
+- Estructura basada en **metas primarias** (hasta 8) y **submetas** (hasta 8 por meta).
+- **Frecuencias flexibles:**
+  - `daily`: Todos los días.
+  - `weekly`: Selector personalizado de días de la semana (`daysOfWeek`).
+  - `monthly`: Recurrencia mensual.
+  - `yearly`: Recurrencia anual.
+- **Cálculo automático del objetivo (`target`)** basado en el rango de fechas (`startDate` y `endDate`).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 3. Finanzas Personales (`finanzas.tsx`)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Resumen mensual:** KPIs de ingresos, gastos, ahorro y saldo libre.
+- **Cuentas de ahorro e inversión:** Soporte para rendimiento anual estimado y topes de saldo (`capAmount`), ideal para cuentas como Nu, CETES o GBM.
+- **Categorías personalizables:** Creación, eliminación y activación/desactivación de categorías por tipo (`expense`, `income`, `saving`).
+- **Historial mensual de movimientos.**
 
-## Get a fresh project
+### 4. Configuración (`config.tsx`)
 
-When you're ready, run:
+- Selector de idioma persistente (**Español / Inglés**).
+- Gestión completa (CRUD) de meta diaria de pasos, metas primarias, submetas, cuentas de ahorro y categorías de finanzas.
 
-```bash
-npm run reset-project
+---
+
+## Stack Tecnológico y Arquitectura
+
+- **Framework:** React Native + Expo (`expo-router` para navegación por pestañas).
+- **Lenguaje:** TypeScript.
+- **Estado Global y Persistencia:** [Zustand](https://github.com/pmndrs/zustand) con middleware `persist` y `@react-native-async-storage/async-storage` (100% local/offline).
+  - `useNemiStore`: Metas, submetas, pasos diarios y lógica de progreso.
+  - `useFinanceStore`: Movimientos, categorías y cuentas de ahorro/inversión.
+  - `useI18nStore`: Idioma seleccionado (`es` / `en`).
+- **Estilos:** Separados por dominio en `src/styles/` con tokens globales (`theme.ts`) y utilidades reutilizables (`common.ts`).
+- **Salud (Android):** `react-native-health-connect` con carga diferida (_lazy `require`_) para evitar bloqueos en Expo Go y soporte completo en compilaciones nativas.
+- **Iconos:** `lucide-react-native`.
+
+---
+
+## Estructura de Archivos Importante
+
+```text
+src/
+├── app/
+│   ├── _layout.tsx          # Configuración de pestañas (Tabs) y navegación
+│   ├── index.tsx            # Pantalla Hoy (Pasos, pendientes, FAB de gasto rápido)
+│   ├── metas.tsx            # Vista detallada de Metas 8×8
+│   ├── finanzas.tsx         # Resumen mensual, cuentas y movimientos
+│   └── config.tsx           # Configuración, idioma y CRUD de metas/finanzas
+├── i18n/
+│   └── index.ts             # Diccionario ES/EN y hook useT()
+├── services/
+│   └── healthConnect.ts     # Integración con Health Connect (pasos, sueño, ejercicio, peso, calorías)
+├── store/
+│   ├── useNemiStore.ts      # Estado de metas, submetas y pasos
+│   └── useFinanceStore.ts   # Estado de finanzas, cuentas y categorías
+├── styles/
+│   ├── theme.ts             # Colores, radios y tokens globales
+│   ├── common.ts            # Estilos compartidos (cards, modales, inputs, botones)
+│   ├── hoy.ts               # Estilos específicos de Hoy
+│   ├── metas.ts             # Estilos específicos de Metas
+│   ├── finanzas.ts          # Estilos específicos de Finanzas
+│   └── config.ts            # Estilos específicos de Configuración
+└── types/
+    ├── goals.ts             # Tipos PrimaryGoal, SubGoal, SubGoalFrequency
+    └── finance.ts           # Tipos TransactionType, categorías y cuentas
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## Comandos de Ejecución y Compilación
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 1. Instalar dependencias
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### 2. Iniciar en modo desarrollo (Expo Go)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Para probar cambios de UI y lógica rápidamente sin módulos nativos de salud:
 
-## Join the community
+```bash
+npx expo start
+```
 
-Join our community of developers creating universal apps.
+### 3. Iniciar con Development Client (con Health Connect)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Si ya tienes el APK de desarrollo instalado en tu teléfono:
+
+```bash
+npx expo start --dev-client
+```
+
+### 4. Compilar en local (requiere Android Studio / SDK)
+
+```bash
+npx expo prebuild --platform android
+npx expo run:android
+```
+
+### 5. Compilar en la nube con EAS Build
+
+- **APK de desarrollo** (para depurar en vivo con Health Connect):
+
+  ```bash
+  eas build --profile development --platform android
+  ```
+
+- **APK independiente (`preview`)** (para instalar y usar en tu teléfono sin la PC):
+  ```bash
+  eas build --profile preview --platform android
+  ```
+
+---
+
+## Siguientes Pasos (Roadmap)
+
+### 1. Sincronización Online y Perfil de Usuario
+
+- Integrar un backend/BaaS (ej. **Supabase** o **Firebase**) para autenticación (correo/Google/Apple) y respaldo en la nube.
+- Implementar un **perfil de usuario** con preferencias, racha global y sincronización entre múltiples dispositivos.
+- Mantener el enfoque _offline-first_ (escribir en AsyncStorage y sincronizar en segundo plano).
+
+### 2. Refinar Estilos y Experiencia Visual
+
+- Terminar de migrar todos los estilos en línea (como los modales de _Gasto rápido_ en `index.tsx`) a `src/styles/common.ts` y `src/styles/hoy.ts`.
+- Implementar soporte para **Modo Oscuro** aprovechando los tokens en `src/styles/theme.ts`.
+- Mejorar espaciados, jerarquía visual y estados vacíos en pantallas pequeñas.
+
+### 3. Despliegue en iOS
+
+- Configurar `ios.bundleIdentifier` y permisos de salud en `app.json` (`NSHealthShareUsageDescription`).
+- Crear un servicio equivalente a Health Connect usando **Apple HealthKit** (ej. `react-native-health` o `@kingstinct/react-native-healthkit`) para leer pasos y actividad en iPhone.
+- Compilar mediante EAS Build:
+  ```bash
+  eas build --profile preview --platform ios
+  ```
+- _(Requiere cuenta de Apple Developer para instalación en dispositivos físicos o TestFlight)._
