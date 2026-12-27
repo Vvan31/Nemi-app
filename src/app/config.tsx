@@ -301,6 +301,7 @@ export default function ConfigScreen() {
                       </View>
                       <View style={styles.actions}>
                         <TouchableOpacity
+                        style={{ marginRight: 10 }}
                           onPress={() =>
                             setGoalModal({
                               open: true,
@@ -312,7 +313,7 @@ export default function ConfigScreen() {
                         >
                           <Pencil size={17} color="#6B7280" />
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        <TouchableOpacity 
                           onPress={() =>
                             confirmDelete(g.title, () => deleteGoal(g.id))
                           }
@@ -551,6 +552,8 @@ export default function ConfigScreen() {
             <TextInput
               style={commonStyles.input}
               placeholder={t.goalPlaceholder}
+              placeholderTextColor="#9CA3AF"
+
               value={goalModal.title}
               onChangeText={(title) => setGoalModal((m) => ({ ...m, title }))}
             />
@@ -604,6 +607,7 @@ export default function ConfigScreen() {
 
             <TextInput
               style={commonStyles.input}
+              placeholderTextColor="#9CA3AF"
               placeholder={t.subgoalPlaceholder}
               value={subModal.title}
               onChangeText={(title) => setSubModal((m) => ({ ...m, title }))}
@@ -684,6 +688,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.startDatePlaceholder}
+                placeholderTextColor="#9CA3AF"
                 value={subModal.startDate}
                 onChangeText={(startDate) =>
                   setSubModal((m) => ({ ...m, startDate }))
@@ -692,6 +697,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.endDatePlaceholder}
+                placeholderTextColor="#9CA3AF"
                 value={subModal.endDate}
                 onChangeText={(endDate) =>
                   setSubModal((m) => ({ ...m, endDate }))
@@ -753,6 +759,7 @@ export default function ConfigScreen() {
             </View>
             <TextInput
               style={commonStyles.input}
+              placeholderTextColor="#9CA3AF"
               placeholder={t.accountNamePlaceholder}
               value={accModal.name}
               onChangeText={(name) => setAccModal((m) => ({ ...m, name }))}
@@ -760,6 +767,7 @@ export default function ConfigScreen() {
             <TextInput
               style={commonStyles.input}
               placeholder={t.balancePlaceholder}
+              placeholderTextColor="#9CA3AF"
               keyboardType="numeric"
               value={accModal.balance}
               onChangeText={(balance) =>
@@ -770,6 +778,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.annualRatePlaceholder}
+                placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 value={accModal.annualRatePct}
                 onChangeText={(annualRatePct) =>
@@ -779,6 +788,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.capPlaceholder}
+                placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 value={accModal.capAmount}
                 onChangeText={(capAmount) =>
@@ -828,6 +838,7 @@ export default function ConfigScreen() {
             <TextInput
               style={commonStyles.input}
               placeholder={t.categoryPlaceholder}
+              placeholderTextColor="#9CA3AF"
               value={catModal.name}
               onChangeText={(name) => setCatModal((m) => ({ ...m, name }))}
             />

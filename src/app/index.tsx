@@ -8,10 +8,9 @@ import {
   Circle,
   Coffee,
   Footprints,
-  Minus,
   Plus,
   RefreshCw,
-  X,
+  X
 } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -226,7 +225,6 @@ export default function HoyScreen() {
               </View>
               <Text style={styles.sectionTitle}>{t.stepsTitle}</Text>
             </View>
-            <Text style={styles.pctBadge}>{stepsPct}%</Text>
             {/**Boton refresh de pasos health connect */}
             <View style={styles.rowCenter}>
               {Platform.OS === "android" && (
@@ -234,7 +232,7 @@ export default function HoyScreen() {
                   <RefreshCw size={16} color="#3B82F6" />
                 </TouchableOpacity>
               )}
-              <Text style={styles.pctBadge}>{stepsPct}%</Text>
+              {/* <Text style={styles.pctBadge}>{stepsPct}%</Text> */}
             </View>
           </View>
 
@@ -269,7 +267,7 @@ export default function HoyScreen() {
             </Text>
           )}
 
-          <View style={styles.simRow}>
+          {/* <View style={styles.simRow}>
             <TouchableOpacity
               style={styles.simBtn}
               onPress={() => addSteps(-500)}
@@ -293,7 +291,7 @@ export default function HoyScreen() {
                 1,000
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
         </View>
 
         {/* --- DROPDOWN 1: PARA HOY (Diarias y Semanales) --- */}
@@ -435,7 +433,9 @@ export default function HoyScreen() {
                 borderRadius: 10,
                 padding: 10,
                 marginBottom: 10,
+                color: "#111827",
               }}
+              placeholderTextColor="#9CA3AF"
               placeholder={t.namePlaceholder}
               value={quickExpense.title}
               onChangeText={(title) =>
@@ -449,7 +449,9 @@ export default function HoyScreen() {
                 borderRadius: 10,
                 padding: 10,
                 marginBottom: 12,
+                color: "#111827",
               }}
+              placeholderTextColor="#9CA3AF"
               placeholder={t.amountPlaceholder}
               keyboardType="numeric"
               value={quickExpense.amount}

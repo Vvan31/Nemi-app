@@ -1,9 +1,10 @@
 import {
-    getSdkStatus,
-    initialize,
-    readRecords,
-    requestPermission,
-    SdkAvailabilityStatus,
+  aggregateRecord,
+  getSdkStatus,
+  initialize,
+  readRecords,
+  requestPermission,
+  SdkAvailabilityStatus,
 } from "react-native-health-connect";
 
 export interface WorkoutSummary {
@@ -64,10 +65,11 @@ const getTodayRange = () => {
 
 // 1. Today's steps
 export async function getTodaySteps(): Promise<number> {
-  const result = await readRecords("Steps", {
+  const result = await aggregateRecord({
+    recordType: "Steps",
     timeRangeFilter: getTodayRange(),
   });
-  return result.records.reduce((sum, rec) => sum + rec.count, 0);
+  return result.COUNT_TOTAL ?? 0;
 }
 
 // 2. Workout sessions (pass custom start/end if you want weekly gym hours)

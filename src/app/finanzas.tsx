@@ -264,12 +264,14 @@ export default function FinanzasScreen() {
             <TextInput
               style={styles.input}
               placeholder={t.namePlaceholder}
+              placeholderTextColor="#9CA3AF"
               value={txModal.title}
               onChangeText={(title) => setTxModal((m) => ({ ...m, title }))}
             />
             <TextInput
               style={styles.input}
               placeholder={t.amountMxnPlaceholder}
+              placeholderTextColor="#9CA3AF"
               keyboardType="numeric"
               value={txModal.amount}
               onChangeText={(amount) => setTxModal((m) => ({ ...m, amount }))}

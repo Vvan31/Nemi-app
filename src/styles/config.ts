@@ -12,7 +12,7 @@ export const configStyles = StyleSheet.create({
   innerBlock: { marginBottom: 4 },
   hintText: { fontSize: 12, color: colors.textMuted },
   itemTitle: { fontSize: 15, color: colors.textBody },
-  actions: { flexDirection: "row", alignItems: "center", gap: 14 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: 0 },
   goalBox: {
     borderTopWidth: 1,
     borderTopColor: colors.surfaceAlt,
