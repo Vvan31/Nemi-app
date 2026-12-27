@@ -16,7 +16,6 @@ import { useState } from "react";
 import {
   Modal,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -24,7 +23,10 @@ import {
 } from "react-native";
 import { getSubGoalTodayStatus, useNemiStore } from "../store/useNemiStore";
 
+import { styles } from "@/styles/hoy";
+import { useT } from "../i18n";
 export default function HoyScreen() {
+  const { t, lang } = useT();
   const router = useRouter();
   const {
     stepsToday,
@@ -74,11 +76,10 @@ export default function HoyScreen() {
     (item) => item.subGoal.frequency === "yearly",
   );
 
-  const todayFormatted = new Date().toLocaleDateString("es-MX", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  const todayFormatted = new Date().toLocaleDateString(
+    lang === "en" ? "en-US" : "es-MX",
+    { weekday: "long", day: "numeric", month: "long" },
+  );
 
   // Helper reutilizable para renderizar cada dropdown
   const renderDropdown = (
@@ -119,7 +120,7 @@ export default function HoyScreen() {
                   style={styles.linkBtn}
                   onPress={() => router.push("/config")}
                 >
-                  <Text style={styles.linkBtnText}>Configurar en Config</Text>
+                  <Text style={styles.linkBtnText}>{t.goConfig}</Text>
                   <ArrowRight size={14} color="#3B82F6" />
                 </TouchableOpacity>
               </View>
@@ -188,7 +189,7 @@ export default function HoyScreen() {
         contentContainerStyle={styles.content}
       >
         <Text style={styles.dateText}>{todayFormatted}</Text>
-        <Text style={styles.header}>Hola, hoy toca</Text>
+        <Text style={styles.header}>{t.todayGreeting}</Text>
 
         {/* --- TARJETA DE PASOS --- */}
         <View style={styles.card}>
@@ -205,7 +206,7 @@ export default function HoyScreen() {
                   color={stepsCompleted ? "#059669" : "#3B82F6"}
                 />
               </View>
-              <Text style={styles.sectionTitle}>Pasos del día</Text>
+              <Text style={styles.sectionTitle}>{t.stepsTitle}</Text>
             </View>
             <Text style={styles.pctBadge}>{stepsPct}%</Text>
           </View>
@@ -233,14 +234,11 @@ export default function HoyScreen() {
           {stepsCompleted ? (
             <View style={styles.rewardBanner}>
               <Coffee size={16} color="#065F46" />
-              <Text style={styles.rewardText}>
-                ¡Meta cumplida! Café desbloqueado para mañana.
-              </Text>
+              <Text style={styles.rewardText}>{t.stepsReward}</Text>
             </View>
           ) : (
             <Text style={styles.stepsRemaining}>
-              Te faltan {(stepsTarget - stepsToday).toLocaleString()} pasos para
-              tu premio.
+              {t.stepsRemaining((stepsTarget - stepsToday).toLocaleString())}
             </Text>
           )}
 
@@ -273,7 +271,7 @@ export default function HoyScreen() {
 
         {/* --- DROPDOWN 1: PARA HOY (Diarias y Semanales) --- */}
         {renderDropdown(
-          "Para hoy",
+          t.forToday,
           todayItems,
           openToday,
           () => setOpenToday((v) => !v),
@@ -282,40 +280,38 @@ export default function HoyScreen() {
 
         {/* --- DROPDOWN 2: PENDIENTES DEL MES --- */}
         {renderDropdown(
-          "Pendientes del mes",
+          t.monthlyPending,
           monthlyItems,
           openMonthly,
           () => setOpenMonthly((v) => !v),
-          "No tienes submetas mensuales configuradas.",
+          t.emptyMonthly,
         )}
 
         {/* --- DROPDOWN 3: PENDIENTES DEL AÑO (solo si tienes alguna) --- */}
         {yearlyItems.length > 0 &&
           renderDropdown(
-            "Pendientes del año",
+            t.yearlyPending,
             yearlyItems,
             openYearly,
             () => setOpenYearly((v) => !v),
-            "No tienes submetas anuales configuradas.",
+            t.emptyToday,
           )}
 
         {/* --- RESUMEN RÁPIDO DE METAS 8×8 --- */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.sectionTitle}>Tus metas 8×8</Text>
+            <Text style={styles.sectionTitle}>{t.yourGoals}</Text>
             <TouchableOpacity
               style={styles.rowCenter}
               onPress={() => router.push("/metas")}
             >
-              <Text style={styles.linkBtnText}>Ver todas</Text>
+              <Text style={styles.linkBtnText}>{t.seeAll}</Text>
               <ArrowRight size={14} color="#3B82F6" />
             </TouchableOpacity>
           </View>
 
           {goals.length === 0 ? (
-            <Text style={styles.emptyText}>
-              Crea tus metas en la pestaña Config para ver tu avance aquí.
-            </Text>
+            <Text style={styles.emptyText}>{t.goConfig}</Text>
           ) : (
             <View style={styles.goalsSummaryList}>
               {goals.slice(0, 4).map((g) => {
@@ -379,7 +375,7 @@ export default function HoyScreen() {
                 }}
               >
                 <Text style={{ fontSize: 16, fontWeight: "700" }}>
-                  Gasto rápido
+                  {t.quickExpense}
                 </Text>
                 <TouchableOpacity
                   onPress={() =>
@@ -486,14 +482,13 @@ export default function HoyScreen() {
                 }}
               >
                 <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
-                  Guardar gasto
+                  {t.saveExpense}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         </Modal>
       </ScrollView>
-
       {/* --- BOTÓN FLOTANTE (FAB) ABAJO A LA DERECHA --- */}
       <TouchableOpacity
         style={styles.fab}
@@ -509,8 +504,10 @@ export default function HoyScreen() {
       >
         <Plus size={26} color="#FFFFFF" />
       </TouchableOpacity>
-
       {/* --- MODAL DE GASTO RÁPIDO (déjalo aquí afuera del ScrollView) --- */}
+      Esos dos textos (`Gasto rápido` y `Guardar gasto`) **ya existen en tu
+      diccionario** `src/i18n/index.ts` como `t.quickExpense` y `t.saveExpense`,
+      así que no hace falta agregar nada nuevo al diccionario.
       <Modal visible={quickExpense.open} transparent animationType="fade">
         <View
           style={{
@@ -535,7 +532,7 @@ export default function HoyScreen() {
               }}
             >
               <Text style={{ fontSize: 16, fontWeight: "700" }}>
-                Gasto rápido
+                {t.quickExpense}
               </Text>
               <TouchableOpacity
                 onPress={() => setQuickExpense((q) => ({ ...q, open: false }))}
@@ -552,7 +549,7 @@ export default function HoyScreen() {
                 padding: 10,
                 marginBottom: 10,
               }}
-              placeholder="Nombre (ej. Café Starbucks)"
+              placeholder={t.namePlaceholder}
               value={quickExpense.title}
               onChangeText={(title) =>
                 setQuickExpense((q) => ({ ...q, title }))
@@ -566,7 +563,7 @@ export default function HoyScreen() {
                 padding: 10,
                 marginBottom: 12,
               }}
-              placeholder="Monto (MXN)"
+              placeholder={t.amountPlaceholder}
               keyboardType="numeric"
               value={quickExpense.amount}
               onChangeText={(amount) =>
@@ -575,7 +572,7 @@ export default function HoyScreen() {
             />
 
             <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 8 }}>
-              Categoría
+              {t.category}
             </Text>
             <View
               style={{
@@ -638,168 +635,13 @@ export default function HoyScreen() {
               }}
             >
               <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
-                Guardar gasto
+                {t.saveExpense}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
+      ```
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  content: { padding: 16, paddingBottom: 40, gap: 16 },
-  fab: {
-    position: "absolute",
-    right: 20,
-    bottom: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: "#111827",
-    justifyContent: "center",
-    alignItems: "center",
-    // Sombra para Android y iOS
-    elevation: 6,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-  dateText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#6B7280",
-    textTransform: "capitalize",
-    marginTop: 8,
-  },
-  header: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#111827",
-    marginTop: -10,
-  },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  dropdownHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  dropdownBody: { marginTop: 10 },
-  rowCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: "#EFF6FF",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  iconBadgeSuccess: { backgroundColor: "#ECFDF5" },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#111827" },
-  pctBadge: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#374151",
-    backgroundColor: "#F3F4F6",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  countBadge: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#4B5563",
-    backgroundColor: "#F3F4F6",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  stepsNumberRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 10,
-  },
-  stepsBig: { fontSize: 32, fontWeight: "800", color: "#111827" },
-  stepsTarget: { fontSize: 16, fontWeight: "500", color: "#9CA3AF" },
-  barTrack: {
-    height: 10,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 5,
-    overflow: "hidden",
-  },
-  miniBarTrack: {
-    height: 6,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 3,
-    overflow: "hidden",
-  },
-  barFill: { height: "100%", borderRadius: 5 },
-  stepsRemaining: { fontSize: 13, color: "#6B7280", marginTop: 10 },
-  rewardBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: "#ECFDF5",
-    padding: 10,
-    borderRadius: 10,
-    marginTop: 10,
-  },
-  rewardText: { fontSize: 13, fontWeight: "600", color: "#065F46", flex: 1 },
-  simRow: { flexDirection: "row", gap: 8, marginTop: 14 },
-  simBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    backgroundColor: "#F3F4F6",
-    paddingVertical: 8,
-    borderRadius: 10,
-  },
-  simBtnPrimary: { backgroundColor: "#111827" },
-  simBtnText: { fontSize: 13, fontWeight: "600", color: "#374151" },
-  habitRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 11,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-  },
-  habitTitle: { fontSize: 15, fontWeight: "600", color: "#1F2937" },
-  habitTitleDone: {
-    color: "#9CA3AF",
-    textDecorationLine: "line-through",
-  },
-  miniDot: { width: 8, height: 8, borderRadius: 4 },
-  goalTag: { fontSize: 12, color: "#6B7280", marginTop: 2 },
-  emptyBlock: { gap: 8, paddingTop: 4 },
-  emptyText: { fontSize: 14, color: "#9CA3AF", fontStyle: "italic" },
-  linkBtn: { flexDirection: "row", alignItems: "center", gap: 4 },
-  linkBtnText: { fontSize: 13, fontWeight: "600", color: "#3B82F6" },
-  goalsSummaryList: { gap: 12 },
-  goalMiniRow: { gap: 6 },
-  goalMiniTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  colorDot: { width: 10, height: 10, borderRadius: 5 },
-  goalMiniTitle: { fontSize: 14, fontWeight: "600", color: "#1F2937" },
-  goalMiniPct: { fontSize: 13, fontWeight: "700", color: "#374151" },
-});

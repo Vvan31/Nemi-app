@@ -1,0 +1,30 @@
+export const colors = {
+  bg: "#F9FAFB",
+  surface: "#FFFFFF",
+  surfaceAlt: "#F3F4F6",
+  border: "#E5E7EB",
+  inputBorder: "#D1D5DB",
+  text: "#111827",
+  textSecondary: "#374151",
+  textBody: "#1F2937",
+  textMuted: "#6B7280",
+  textLight: "#9CA3AF",
+  primary: "#111827",
+  accent: "#3B82F6",
+  accentSoft: "#DBEAFE",
+  accentDark: "#1D4ED8",
+  success: "#10B981",
+  successDark: "#059669",
+  successBg: "#ECFDF5",
+  danger: "#EF4444",
+  dangerDark: "#DC2626",
+  backdrop: "rgba(0,0,0,0.45)",
+};
+
+export const radius = {
+  sm: 8,
+  md: 10,
+  lg: 14,
+  xl: 16,
+  full: 999,
+};

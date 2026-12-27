@@ -1,35 +1,9 @@
-/**import { Tabs } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
-
-import { Settings } from "lucide-react-native";
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <Tabs.Screen
-      name="config"
-      options={{
-        title: "Config",
-        tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
-      }}
-    />
-  );
-}
-/***
- * 
- *   <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
- */
-
 import { Tabs } from "expo-router";
 import { Home, Settings, Target, Wallet } from "lucide-react-native";
+import { useT } from "../i18n";
 
 export default function TabLayout() {
+  const { t } = useT();
   return (
     <Tabs
       screenOptions={{
@@ -41,28 +15,28 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Hoy",
+          title: t.tabToday,
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="metas"
         options={{
-          title: "Metas 8×8",
+          title: t.tabGoals,
           tabBarIcon: ({ color, size }) => <Target size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="finanzas"
         options={{
-          title: "Finanzas",
+          title: t.tabFinance,
           tabBarIcon: ({ color, size }) => <Wallet size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="config"
         options={{
-          title: "Config",
+          title: t.tabConfig,
           tabBarIcon: ({ color, size }) => (
             <Settings size={size} color={color} />
           ),

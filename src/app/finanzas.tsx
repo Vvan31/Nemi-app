@@ -1,15 +1,16 @@
+import { FinStyles as styles } from "@/styles/finanzas";
 import { Plus, Trash2, TrendingUp, Wallet, X } from "lucide-react-native";
 import { useState } from "react";
 import {
-    Alert,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Modal,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { useT } from "../i18n";
 import { useFinanceStore } from "../store/useFinanceStore";
 import { TransactionType } from "../types/finance";
 
@@ -31,6 +32,7 @@ export default function FinanzasScreen() {
   const summary = getMonthlySummary();
   const totalSavings = getTotalSavingsBalance();
   const monthlyYield = getEstimatedMonthlyYield();
+  const { t, lang, setLang } = useT();
 
   const [txModal, setTxModal] = useState<{
     open: boolean;
@@ -88,32 +90,32 @@ export default function FinanzasScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.dateText}>{currentMonthName}</Text>
-      <Text style={styles.header}>Finanzas</Text>
+      <Text style={styles.header}>{t.finance}</Text>
 
       {/* --- RESUMEN DEL MES --- */}
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Resumen del mes</Text>
+        <Text style={styles.sectionTitle}>{t.monthlySummary}</Text>
         <View style={styles.kpiGrid}>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Ingresos</Text>
+            <Text style={styles.kpiLabel}>{t.incomesLabel}</Text>
             <Text style={[styles.kpiVal, { color: "#059669" }]}>
               {fmt(summary.income)}
             </Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Gastos</Text>
+            <Text style={styles.kpiLabel}>{t.expensesLabel}</Text>
             <Text style={[styles.kpiVal, { color: "#DC2626" }]}>
               {fmt(summary.expenses)}
             </Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Ahorrado</Text>
+            <Text style={styles.kpiLabel}>{t.savedLabel}</Text>
             <Text style={[styles.kpiVal, { color: "#2563EB" }]}>
               {fmt(summary.savings)}
             </Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Libre</Text>
+            <Text style={styles.kpiLabel}>{t.freeLabel}</Text>
             <Text style={styles.kpiVal}>{fmt(summary.balance)}</Text>
           </View>
         </View>
@@ -124,7 +126,9 @@ export default function FinanzasScreen() {
             onPress={() => openModal("expense")}
           >
             <Plus size={14} color="#B91C1C" />
-            <Text style={[styles.actionText, { color: "#B91C1C" }]}>Gasto</Text>
+            <Text style={[styles.actionText, { color: "#B91C1C" }]}>
+              {t.txExpense}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionBtn, { backgroundColor: "#D1FAE5" }]}
@@ -132,7 +136,7 @@ export default function FinanzasScreen() {
           >
             <Plus size={14} color="#047857" />
             <Text style={[styles.actionText, { color: "#047857" }]}>
-              Ingreso
+              {t.txIncome}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -141,7 +145,7 @@ export default function FinanzasScreen() {
           >
             <Plus size={14} color="#1D4ED8" />
             <Text style={[styles.actionText, { color: "#1D4ED8" }]}>
-              Ahorro
+              {t.txSaving}
             </Text>
           </TouchableOpacity>
         </View>
@@ -152,19 +156,20 @@ export default function FinanzasScreen() {
         <View style={styles.cardHeader}>
           <View style={styles.rowCenter}>
             <Wallet size={18} color="#3B82F6" />
-            <Text style={styles.sectionTitle}>Cuentas e inversiones</Text>
+            <Text style={styles.sectionTitle}>{t.accountsAndInvestments}</Text>
           </View>
           <View style={styles.yieldBadge}>
             <TrendingUp size={13} color="#059669" />
-            <Text style={styles.yieldText}>+{fmt(monthlyYield)}/mes</Text>
+            <Text style={styles.yieldText}>
+              +{fmt(monthlyYield)}
+              {t.perMonthShort}
+            </Text>
           </View>
         </View>
         <Text style={styles.totalBig}>{fmt(totalSavings)} MXN</Text>
 
         {accounts.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Agrega tus cuentas (Nu, Cetes, GBM) en la pestaña Config.
-          </Text>
+          <Text style={styles.emptyText}>{t.emptyAccountsFinance}</Text>
         ) : (
           accounts.map((a) => {
             const base = a.capAmount
@@ -176,14 +181,15 @@ export default function FinanzasScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.txTitle}>{a.name}</Text>
                   <Text style={styles.txMeta}>
-                    {a.annualRatePct}% anual
-                    {a.capAmount ? ` (tope ${fmt(a.capAmount)})` : ""}
+                    {a.annualRatePct}% {t.annualPctLabel}
+                    {a.capAmount ? ` (${t.capLabel} ${fmt(a.capAmount)})` : ""}
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
                   <Text style={styles.txTitle}>{fmt(a.balance)}</Text>
                   <Text style={[styles.txMeta, { color: "#059669" }]}>
-                    +{fmt(estMonth)}/mes
+                    +{fmt(estMonth)}
+                    {t.perMonthShort}
                   </Text>
                 </View>
               </View>
@@ -195,35 +201,36 @@ export default function FinanzasScreen() {
       {/* --- MOVIMIENTOS DEL MES --- */}
       <View style={styles.card}>
         <Text style={[styles.sectionTitle, { marginBottom: 10 }]}>
-          Movimientos del mes ({monthTxs.length})
+          {t.monthlyTxsTitle(monthTxs.length)}
         </Text>
         {monthTxs.length === 0 ? (
-          <Text style={styles.emptyText}>Sin registros este mes.</Text>
+          <Text style={styles.emptyText}>{t.noTxsThisMonth}</Text>
         ) : (
-          monthTxs.map((t) => {
+          monthTxs.map((tx) => {
             const catName =
-              categories.find((c) => c.id === t.categoryId)?.name || "General";
+              categories.find((c) => c.id === tx.categoryId)?.name ||
+              t.generalCategory;
             const color =
-              t.type === "income"
+              tx.type === "income"
                 ? "#059669"
-                : t.type === "saving"
+                : tx.type === "saving"
                   ? "#2563EB"
                   : "#DC2626";
-            const sign = t.type === "income" ? "+" : "-";
+            const sign = tx.type === "income" ? "+" : "-";
             return (
-              <View key={t.id} style={styles.txRow}>
+              <View key={tx.id} style={styles.txRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.txTitle}>{t.title}</Text>
+                  <Text style={styles.txTitle}>{tx.title}</Text>
                   <Text style={styles.txMeta}>
-                    {catName} · {t.date}
+                    {catName} · {tx.date}
                   </Text>
                 </View>
                 <View style={styles.rowCenter}>
                   <Text style={[styles.txAmount, { color }]}>
                     {sign}
-                    {fmt(t.amount)}
+                    {fmt(tx.amount)}
                   </Text>
-                  <TouchableOpacity onPress={() => deleteTransaction(t.id)}>
+                  <TouchableOpacity onPress={() => deleteTransaction(tx.id)}>
                     <Trash2 size={16} color="#9CA3AF" />
                   </TouchableOpacity>
                 </View>
@@ -239,12 +246,13 @@ export default function FinanzasScreen() {
           <View style={styles.modalCard}>
             <View style={styles.cardHeader}>
               <Text style={styles.sectionTitle}>
-                Registrar{" "}
-                {txModal.type === "expense"
-                  ? "gasto"
-                  : txModal.type === "income"
-                    ? "ingreso"
-                    : "ahorro"}
+                {t.registerTxTitle(
+                  txModal.type === "expense"
+                    ? t.txExpense.toLowerCase()
+                    : txModal.type === "income"
+                      ? t.txIncome.toLowerCase()
+                      : t.txSaving.toLowerCase(),
+                )}
               </Text>
               <TouchableOpacity
                 onPress={() => setTxModal((m) => ({ ...m, open: false }))}
@@ -255,19 +263,19 @@ export default function FinanzasScreen() {
 
             <TextInput
               style={styles.input}
-              placeholder="Nombre (ej. Café Starbucks)"
+              placeholder={t.namePlaceholder}
               value={txModal.title}
               onChangeText={(title) => setTxModal((m) => ({ ...m, title }))}
             />
             <TextInput
               style={styles.input}
-              placeholder="Monto (MXN)"
+              placeholder={t.amountMxnPlaceholder}
               keyboardType="numeric"
               value={txModal.amount}
               onChangeText={(amount) => setTxModal((m) => ({ ...m, amount }))}
             />
 
-            <Text style={styles.label}>Categoría</Text>
+            <Text style={styles.label}>{t.category}</Text>
             <View style={styles.catWrap}>
               {activeModalCats.map((c) => {
                 const active = txModal.categoryId === c.id;
@@ -290,7 +298,7 @@ export default function FinanzasScreen() {
             </View>
 
             <TouchableOpacity style={styles.primaryBtn} onPress={handleSaveTx}>
-              <Text style={styles.primaryBtnText}>Guardar</Text>
+              <Text style={styles.primaryBtnText}>{t.save}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -298,122 +306,3 @@ export default function FinanzasScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  content: { padding: 16, paddingBottom: 40, gap: 16 },
-  dateText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#6B7280",
-    textTransform: "capitalize",
-    marginTop: 8,
-  },
-  header: { fontSize: 28, fontWeight: "700", color: "#111827", marginTop: -10 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  cardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  rowCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#111827" },
-  kpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  kpiBox: {
-    width: "48%",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
-  },
-  kpiLabel: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
-  kpiVal: { fontSize: 18, fontWeight: "800", color: "#111827", marginTop: 2 },
-  actionRow: { flexDirection: "row", gap: 8, marginTop: 14 },
-  actionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 4,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  actionText: { fontSize: 13, fontWeight: "700" },
-  yieldBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#ECFDF5",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  yieldText: { fontSize: 12, fontWeight: "700", color: "#059669" },
-  totalBig: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: "#111827",
-    marginBottom: 8,
-  },
-  accountRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-  },
-  txRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-  },
-  txTitle: { fontSize: 14, fontWeight: "600", color: "#1F2937" },
-  txMeta: { fontSize: 12, color: "#6B7280", marginTop: 2 },
-  txAmount: { fontSize: 15, fontWeight: "700" },
-  emptyText: { fontSize: 14, color: "#9CA3AF", fontStyle: "italic" },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "center",
-    padding: 20,
-  },
-  modalCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 18 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: "#111827",
-    marginBottom: 12,
-    backgroundColor: "#F9FAFB",
-  },
-  label: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 8 },
-  catWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-  catPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: "#F3F4F6",
-  },
-  catPillActive: { backgroundColor: "#111827" },
-  catText: { fontSize: 13, color: "#4B5563", fontWeight: "500" },
-  catTextActive: { color: "#FFFFFF", fontWeight: "600" },
-  primaryBtn: {
-    backgroundColor: "#111827",
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  primaryBtnText: { color: "#FFFFFF", fontWeight: "600", fontSize: 14 },
-});

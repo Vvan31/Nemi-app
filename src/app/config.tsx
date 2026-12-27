@@ -11,13 +11,13 @@ import {
   Alert,
   Modal,
   ScrollView,
-  StyleSheet,
   Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useT } from "../i18n";
 import { useFinanceStore } from "../store/useFinanceStore";
 import {
   calculateAutoTarget,
@@ -26,6 +26,9 @@ import {
 } from "../store/useNemiStore";
 import { TransactionType } from "../types/finance";
 import { SubGoalFrequency } from "../types/goals";
+
+import { commonStyles } from "../styles/common";
+import { configStyles as styles } from "../styles/config";
 
 const COLORS = [
   "#3B82F6",
@@ -87,7 +90,7 @@ export default function ConfigScreen() {
 
   const defaultStart = getTodayKey();
   const defaultEnd = "2027-12-31";
-
+  const { t, lang, setLang } = useT();
   const [subModal, setSubModal] = useState<{
     open: boolean;
     goalId: string;
@@ -179,23 +182,55 @@ export default function ConfigScreen() {
     return `Semanal (${dStr})`;
   };
 
-  const typeLabel = (t: TransactionType) =>
-    t === "expense" ? "Gasto" : t === "income" ? "Ingreso" : "Ahorro";
-
+  const typeLabel = (type: TransactionType) =>
+    type === "expense"
+      ? t.txExpense
+      : type === "income"
+        ? t.txIncome
+        : t.txSaving;
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.header}>Configuración</Text>
+    <ScrollView
+      style={commonStyles.container}
+      contentContainerStyle={commonStyles.content}
+    >
+      <Text style={commonStyles.header}>{t.configTitle}</Text>
+
+      {/* --- SELECTOR DE IDIOMA --- */}
+      <View style={commonStyles.sectionCard}>
+        <View style={[commonStyles.row, { justifyContent: "space-between" }]}>
+          <Text style={commonStyles.sectionTitle}>{t.language}</Text>
+          <View style={commonStyles.row}>
+            {(["es", "en"] as const).map((l) => (
+              <TouchableOpacity
+                key={l}
+                onPress={() => setLang(l)}
+                style={[
+                  styles.freqPill,
+                  { paddingHorizontal: 14, flex: 0 },
+                  lang === l && styles.freqPillActive,
+                ]}
+              >
+                <Text
+                  style={[styles.freqText, lang === l && styles.freqTextActive]}
+                >
+                  {l === "es" ? "ES" : "EN"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
 
       {/* ======================================================= */}
       {/* DROPDOWN 1: HÁBITOS Y METAS                             */}
       {/* ======================================================= */}
-      <View style={styles.sectionCard}>
+      <View style={commonStyles.sectionCard}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.7}
           onPress={() => setOpenHabitsSection((v) => !v)}
         >
-          <Text style={styles.accordionTitle}>Hábitos y Metas</Text>
+          <Text style={styles.accordionTitle}>{t.habitsAndGoals}</Text>
           {openHabitsSection ? (
             <ChevronUp size={22} color="#111827" />
           ) : (
@@ -207,42 +242,43 @@ export default function ConfigScreen() {
           <View style={styles.accordionBody}>
             {/* --- META DE PASOS --- */}
             <View style={styles.innerBlock}>
-              <Text style={styles.sectionTitle}>Meta diaria de pasos</Text>
-              <View style={[styles.row, { marginTop: 8 }]}>
+              <Text style={commonStyles.sectionTitle}>{t.dailyStepsGoal}</Text>
+              <View style={[commonStyles.row, { marginTop: 8 }]}>
                 <TextInput
-                  style={[styles.input, { flex: 1, marginBottom: 0 }]}
+                  style={[commonStyles.input, { flex: 1, marginBottom: 0 }]}
                   keyboardType="numeric"
                   value={stepsInput}
                   onChangeText={setStepsInput}
                   placeholder="6000"
                 />
-                <TouchableOpacity style={styles.primaryBtn} onPress={saveSteps}>
-                  <Text style={styles.primaryBtnText}>Guardar</Text>
+                <TouchableOpacity
+                  style={commonStyles.primaryBtn}
+                  onPress={saveSteps}
+                >
+                  <Text style={commonStyles.primaryBtnText}>{t.save}</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* --- METAS PRIMARIAS Y SUBMETAS --- */}
-            <View style={styles.divider} />
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                Metas 8×8 ({goals.length}/8)
+            <View style={commonStyles.divider} />
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {t.goals8x8Title(goals.length)}
               </Text>
               <TouchableOpacity
-                style={styles.addBtn}
+                style={commonStyles.addBtn}
                 onPress={() =>
                   setGoalModal({ open: true, title: "", color: COLORS[0] })
                 }
               >
                 <Plus size={16} color="#fff" />
-                <Text style={styles.addBtnText}>Meta</Text>
+                <Text style={commonStyles.addBtnText}>{t.newGoal}</Text>
               </TouchableOpacity>
             </View>
 
             {goals.length === 0 ? (
-              <Text style={styles.emptyText}>
-                Crea tu primera meta primaria (ej. Ser saludable).
-              </Text>
+              <Text style={commonStyles.emptyText}>{t.createGoal}</Text>
             ) : (
               goals.map((g) => {
                 const isOpen = expandedGoalId === g.id;
@@ -260,9 +296,7 @@ export default function ConfigScreen() {
                           {g.title} ({g.subGoals.length}/8)
                         </Text>
                         <Text style={styles.hintText}>
-                          {isOpen
-                            ? "Ocultar submetas"
-                            : "Toca para ver / agregar submetas"}
+                          {isOpen ? t.hideSubgoals : t.tapToSeeSubgoals}
                         </Text>
                       </View>
                       <View style={styles.actions}>
@@ -341,7 +375,7 @@ export default function ConfigScreen() {
                               open: true,
                               goalId: g.id,
                               title: "",
-                              unit: "veces",
+                              unit: t.unitTimes,
                               frequency: "monthly",
                               daysOfWeek: [1, 3, 5],
                               startDate: defaultStart,
@@ -350,7 +384,7 @@ export default function ConfigScreen() {
                           }
                         >
                           <Plus size={14} color="#3B82F6" />
-                          <Text style={styles.addSubText}>Agregar submeta</Text>
+                          <Text style={styles.addSubText}>{t.addSubgoal}</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -365,13 +399,13 @@ export default function ConfigScreen() {
       {/* ======================================================= */}
       {/* DROPDOWN 2: FINANZAS                                    */}
       {/* ======================================================= */}
-      <View style={styles.sectionCard}>
+      <View style={commonStyles.sectionCard}>
         <TouchableOpacity
           style={styles.accordionHeader}
           activeOpacity={0.7}
           onPress={() => setOpenFinanceSection((v) => !v)}
         >
-          <Text style={styles.accordionTitle}>Finanzas</Text>
+          <Text style={styles.accordionTitle}>{t.finance}</Text>
           {openFinanceSection ? (
             <ChevronUp size={22} color="#111827" />
           ) : (
@@ -382,12 +416,12 @@ export default function ConfigScreen() {
         {openFinanceSection && (
           <View style={styles.accordionBody}>
             {/* --- CUENTAS DE AHORRO / INVERSIÓN --- */}
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                Cuentas de ahorro ({accounts.length})
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {t.accounts} ({accounts.length})
               </Text>
               <TouchableOpacity
-                style={styles.addBtn}
+                style={commonStyles.addBtn}
                 onPress={() =>
                   setAccModal({
                     open: true,
@@ -399,14 +433,12 @@ export default function ConfigScreen() {
                 }
               >
                 <Plus size={16} color="#fff" />
-                <Text style={styles.addBtnText}>Cuenta</Text>
+                <Text style={commonStyles.addBtnText}>{t.account}</Text>
               </TouchableOpacity>
             </View>
 
             {accounts.length === 0 ? (
-              <Text style={styles.emptyText}>
-                Agrega tus cuentas (ej. Nu 15% con tope de $25,000 o CETES).
-              </Text>
+              <Text style={commonStyles.emptyText}>{t.emptyAccounts}</Text>
             ) : (
               accounts.map((a) => (
                 <View key={a.id} style={styles.goalBox}>
@@ -417,9 +449,9 @@ export default function ConfigScreen() {
                       </Text>
                       <Text style={styles.hintText}>
                         ${a.balance.toLocaleString("es-MX")} · {a.annualRatePct}
-                        % anual
+                        % {t.annualPctLabel}
                         {a.capAmount
-                          ? ` (tope $${a.capAmount.toLocaleString("es-MX")})`
+                          ? ` (${t.capLabel} $${a.capAmount.toLocaleString("es-MX")})`
                           : ""}
                       </Text>
                     </View>
@@ -452,25 +484,21 @@ export default function ConfigScreen() {
             )}
 
             {/* --- CATEGORÍAS DE FINANZAS --- */}
-            <View style={styles.divider} />
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                Categorías ({categories.length})
+            <View style={commonStyles.divider} />
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {t.categories} ({categories.length})
               </Text>
               <TouchableOpacity
-                style={styles.addBtn}
+                style={commonStyles.addBtn}
                 onPress={() =>
                   setCatModal({ open: true, name: "", type: "expense" })
                 }
               >
                 <Plus size={16} color="#fff" />
-                <Text style={styles.addBtnText}>Categoría</Text>
+                <Text style={commonStyles.addBtnText}>{t.category}</Text>
               </TouchableOpacity>
             </View>
-            <Text style={[styles.hintText, { marginBottom: 8 }]}>
-              Activa o desactiva categorías para ocultarlas sin borrarlas (ej.
-              Renta).
-            </Text>
 
             {categories.map((c) => (
               <View key={c.id} style={styles.catRow}>
@@ -506,11 +534,11 @@ export default function ConfigScreen() {
 
       {/* --- MODAL META PRIMARIA --- */}
       <Modal visible={goalModal.open} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                {goalModal.id ? "Editar meta" : "Nueva meta primaria"}
+        <View style={commonStyles.modalBackdrop}>
+          <View style={commonStyles.modalCard}>
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {goalModal.id ? t.editGoal : t.newPrimaryGoal}
               </Text>
               <TouchableOpacity
                 onPress={() =>
@@ -521,12 +549,12 @@ export default function ConfigScreen() {
               </TouchableOpacity>
             </View>
             <TextInput
-              style={styles.input}
-              placeholder="Ej. Ser saludable"
+              style={commonStyles.input}
+              placeholder={t.goalPlaceholder}
               value={goalModal.title}
               onChangeText={(title) => setGoalModal((m) => ({ ...m, title }))}
             />
-            <Text style={styles.label}>Color</Text>
+            <Text style={commonStyles.label}>{t.color}</Text>
             <View style={styles.colorRow}>
               {COLORS.map((c) => (
                 <TouchableOpacity
@@ -541,7 +569,7 @@ export default function ConfigScreen() {
               ))}
             </View>
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={commonStyles.primaryBtn}
               onPress={() => {
                 if (!goalModal.title.trim()) return;
                 if (goalModal.id)
@@ -553,7 +581,7 @@ export default function ConfigScreen() {
                 setGoalModal({ open: false, title: "", color: COLORS[0] });
               }}
             >
-              <Text style={styles.primaryBtnText}>Guardar meta</Text>
+              <Text style={commonStyles.primaryBtnText}>{t.saveGoal}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -561,11 +589,11 @@ export default function ConfigScreen() {
 
       {/* --- MODAL SUBMETA --- */}
       <Modal visible={subModal.open} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                {subModal.subId ? "Editar submeta" : "Nueva submeta"}
+        <View style={commonStyles.modalBackdrop}>
+          <View style={commonStyles.modalCard}>
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {subModal.subId ? t.editSubgoal : t.newSubgoal}
               </Text>
               <TouchableOpacity
                 onPress={() => setSubModal((m) => ({ ...m, open: false }))}
@@ -575,20 +603,20 @@ export default function ConfigScreen() {
             </View>
 
             <TextInput
-              style={styles.input}
-              placeholder="Ej. Ir al nutriólogo / Caminar 6,000 pasos"
+              style={commonStyles.input}
+              placeholder={t.subgoalPlaceholder}
               value={subModal.title}
               onChangeText={(title) => setSubModal((m) => ({ ...m, title }))}
             />
 
-            <Text style={styles.label}>Frecuencia</Text>
+            <Text style={commonStyles.label}>{t.frequency}</Text>
             <View style={styles.freqRow}>
               {(
                 [
-                  { key: "daily", label: "Diario", unit: "días" },
-                  { key: "weekly", label: "Semanal", unit: "sesiones" },
-                  { key: "monthly", label: "Mensual", unit: "veces" },
-                  { key: "yearly", label: "Anual", unit: "veces" },
+                  { key: "daily", label: t.freqDaily, unit: t.unitDays },
+                  { key: "weekly", label: t.freqWeekly, unit: t.unitSessions },
+                  { key: "monthly", label: t.freqMonthly, unit: t.unitTimes },
+                  { key: "yearly", label: t.freqYearly, unit: t.unitTimes },
                 ] as const
               ).map((f) => (
                 <TouchableOpacity
@@ -619,7 +647,7 @@ export default function ConfigScreen() {
 
             {subModal.frequency === "weekly" && (
               <>
-                <Text style={styles.label}>¿Qué días aparece en Hoy?</Text>
+                <Text style={commonStyles.label}>{t.whichDaysToday}</Text>
                 <View style={styles.daysRow}>
                   {WEEK_DAYS.map((d) => {
                     const active = subModal.daysOfWeek.includes(d.value);
@@ -645,31 +673,25 @@ export default function ConfigScreen() {
             )}
 
             {subModal.frequency === "monthly" && (
-              <Text style={styles.infoNote}>
-                Aparecerá en Hoy desde el 1.° de cada mes y se quedará pendiente
-                hasta que la marques.
-              </Text>
+              <Text style={styles.infoNote}>{t.monthlyInfoNote}</Text>
             )}
             {subModal.frequency === "yearly" && (
-              <Text style={styles.infoNote}>
-                Aparecerá en Hoy como pendiente durante todo el año hasta que la
-                marques.
-              </Text>
+              <Text style={styles.infoNote}>{t.yearlyInfoNote}</Text>
             )}
 
-            <Text style={styles.label}>Rango de fechas (AAAA-MM-DD)</Text>
-            <View style={styles.row}>
+            <Text style={commonStyles.label}>{t.dateRangeLabel}</Text>
+            <View style={commonStyles.row}>
               <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Inicio"
+                style={[commonStyles.input, { flex: 1 }]}
+                placeholder={t.startDatePlaceholder}
                 value={subModal.startDate}
                 onChangeText={(startDate) =>
                   setSubModal((m) => ({ ...m, startDate }))
                 }
               />
               <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Fin"
+                style={[commonStyles.input, { flex: 1 }]}
+                placeholder={t.endDatePlaceholder}
                 value={subModal.endDate}
                 onChangeText={(endDate) =>
                   setSubModal((m) => ({ ...m, endDate }))
@@ -679,7 +701,7 @@ export default function ConfigScreen() {
 
             <View style={styles.previewBox}>
               <Text style={styles.previewText}>
-                Meta calculada automáticamente:{" "}
+                {t.autoTargetPreview}{" "}
                 <Text style={{ fontWeight: "800", color: "#1D4ED8" }}>
                   0 / {computedTarget} {subModal.unit}
                 </Text>
@@ -687,13 +709,13 @@ export default function ConfigScreen() {
             </View>
 
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={commonStyles.primaryBtn}
               onPress={() => {
                 if (!subModal.title.trim()) return;
                 const payload = {
                   title: subModal.title.trim(),
                   target: computedTarget,
-                  unit: subModal.unit.trim() || "veces",
+                  unit: subModal.unit.trim() || t.unitTimes,
                   frequency: subModal.frequency,
                   daysOfWeek:
                     subModal.frequency === "weekly" ? subModal.daysOfWeek : [],
@@ -709,7 +731,7 @@ export default function ConfigScreen() {
                 setSubModal((m) => ({ ...m, open: false }));
               }}
             >
-              <Text style={styles.primaryBtnText}>Guardar submeta</Text>
+              <Text style={commonStyles.primaryBtnText}>{t.saveSubgoal}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -717,11 +739,11 @@ export default function ConfigScreen() {
 
       {/* --- MODAL CUENTA DE AHORRO --- */}
       <Modal visible={accModal.open} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>
-                {accModal.id ? "Editar cuenta" : "Nueva cuenta de ahorro"}
+        <View style={commonStyles.modalBackdrop}>
+          <View style={commonStyles.modalCard}>
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>
+                {accModal.id ? t.editaccount : t.newAccount}
               </Text>
               <TouchableOpacity
                 onPress={() => setAccModal((m) => ({ ...m, open: false }))}
@@ -730,24 +752,24 @@ export default function ConfigScreen() {
               </TouchableOpacity>
             </View>
             <TextInput
-              style={styles.input}
-              placeholder="Nombre (ej. Nu Cajita, CETES, GBM)"
+              style={commonStyles.input}
+              placeholder={t.accountNamePlaceholder}
               value={accModal.name}
               onChangeText={(name) => setAccModal((m) => ({ ...m, name }))}
             />
             <TextInput
-              style={styles.input}
-              placeholder="Saldo actual (MXN)"
+              style={commonStyles.input}
+              placeholder={t.balancePlaceholder}
               keyboardType="numeric"
               value={accModal.balance}
               onChangeText={(balance) =>
                 setAccModal((m) => ({ ...m, balance }))
               }
             />
-            <View style={styles.row}>
+            <View style={commonStyles.row}>
               <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Tasa anual % (ej. 15)"
+                style={[commonStyles.input, { flex: 1 }]}
+                placeholder={t.annualRatePlaceholder}
                 keyboardType="numeric"
                 value={accModal.annualRatePct}
                 onChangeText={(annualRatePct) =>
@@ -755,8 +777,8 @@ export default function ConfigScreen() {
                 }
               />
               <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Tope opcional (ej. 25000)"
+                style={[commonStyles.input, { flex: 1 }]}
+                placeholder={t.capPlaceholder}
                 keyboardType="numeric"
                 value={accModal.capAmount}
                 onChangeText={(capAmount) =>
@@ -765,7 +787,7 @@ export default function ConfigScreen() {
               />
             </View>
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={commonStyles.primaryBtn}
               onPress={() => {
                 const balance = parseFloat(accModal.balance) || 0;
                 const annualRatePct = parseFloat(accModal.annualRatePct) || 0;
@@ -785,7 +807,7 @@ export default function ConfigScreen() {
                 setAccModal((m) => ({ ...m, open: false }));
               }}
             >
-              <Text style={styles.primaryBtnText}>Guardar cuenta</Text>
+              <Text style={commonStyles.primaryBtnText}>{t.save}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -793,10 +815,10 @@ export default function ConfigScreen() {
 
       {/* --- MODAL CATEGORÍA DE FINANZAS --- */}
       <Modal visible={catModal.open} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Nueva categoría</Text>
+        <View style={commonStyles.modalBackdrop}>
+          <View style={commonStyles.modalCard}>
+            <View style={commonStyles.sectionHeader}>
+              <Text style={commonStyles.sectionTitle}>{t.newCategory}</Text>
               <TouchableOpacity
                 onPress={() => setCatModal((m) => ({ ...m, open: false }))}
               >
@@ -804,42 +826,42 @@ export default function ConfigScreen() {
               </TouchableOpacity>
             </View>
             <TextInput
-              style={styles.input}
-              placeholder="Ej. Gasolina, Freelance, Viajes"
+              style={commonStyles.input}
+              placeholder={t.categoryPlaceholder}
               value={catModal.name}
               onChangeText={(name) => setCatModal((m) => ({ ...m, name }))}
             />
-            <Text style={styles.label}>Tipo</Text>
+            <Text style={commonStyles.label}>{t.typeLabelTitle}</Text>
             <View style={styles.freqRow}>
-              {(["expense", "income", "saving"] as const).map((t) => (
+              {(["expense", "income", "saving"] as const).map((txType) => (
                 <TouchableOpacity
-                  key={t}
-                  onPress={() => setCatModal((m) => ({ ...m, type: t }))}
+                  key={txType}
+                  onPress={() => setCatModal((m) => ({ ...m, type: txType }))}
                   style={[
                     styles.freqPill,
-                    catModal.type === t && styles.freqPillActive,
+                    catModal.type === txType && styles.freqPillActive,
                   ]}
                 >
                   <Text
                     style={[
                       styles.freqText,
-                      catModal.type === t && styles.freqTextActive,
+                      catModal.type === txType && styles.freqTextActive,
                     ]}
                   >
-                    {typeLabel(t)}
+                    {typeLabel(txType)}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={commonStyles.primaryBtn}
               onPress={() => {
                 if (!catModal.name.trim()) return;
                 addCategory(catModal.name, catModal.type);
                 setCatModal({ open: false, name: "", type: "expense" });
               }}
             >
-              <Text style={styles.primaryBtnText}>Guardar categoría</Text>
+              <Text style={commonStyles.primaryBtnText}>{t.saveCategory}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -847,174 +869,3 @@ export default function ConfigScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9FAFB" },
-  content: { padding: 16, paddingBottom: 40, gap: 16 },
-  header: { fontSize: 28, fontWeight: "700", color: "#111827", marginTop: 8 },
-  sectionCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  accordionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  accordionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  accordionBody: {
-    marginTop: 14,
-  },
-  innerBlock: {
-    marginBottom: 4,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#E5E7EB",
-    marginVertical: 14,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#111827" },
-  row: { flexDirection: "row", gap: 10, alignItems: "center" },
-  input: {
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: "#111827",
-    marginBottom: 12,
-    backgroundColor: "#F9FAFB",
-  },
-  primaryBtn: {
-    backgroundColor: "#111827",
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  primaryBtnText: { color: "#FFFFFF", fontWeight: "600", fontSize: 14 },
-  addBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#3B82F6",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-  },
-  addBtnText: { color: "#FFFFFF", fontWeight: "600", fontSize: 13 },
-  emptyText: { color: "#9CA3AF", fontSize: 14, fontStyle: "italic" },
-  hintText: { fontSize: 12, color: "#6B7280" },
-  itemTitle: { fontSize: 15, color: "#1F2937" },
-  actions: { flexDirection: "row", alignItems: "center", gap: 14 },
-  goalBox: {
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingVertical: 8,
-  },
-  goalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 4,
-  },
-  catRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingVertical: 8,
-  },
-  colorDot: { width: 12, height: 12, borderRadius: 6 },
-  subList: { paddingLeft: 22, paddingTop: 8, gap: 8 },
-  subItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    padding: 10,
-    borderRadius: 10,
-  },
-  subTitle: { fontSize: 14, fontWeight: "500", color: "#1F2937" },
-  subMeta: { fontSize: 12, color: "#6B7280", marginTop: 2 },
-  addSubBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 8,
-  },
-  addSubText: { color: "#3B82F6", fontWeight: "600", fontSize: 13 },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "center",
-    padding: 20,
-  },
-  modalCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 18 },
-  label: { fontSize: 13, fontWeight: "600", color: "#374151", marginBottom: 8 },
-  colorRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-    marginBottom: 16,
-  },
-  colorSwatch: { width: 28, height: 28, borderRadius: 14 },
-  colorSwatchActive: { borderWidth: 3, borderColor: "#111827" },
-  freqRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  freqPill: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: "#F3F4F6",
-    alignItems: "center",
-  },
-  freqPillActive: { backgroundColor: "#DBEAFE" },
-  freqText: { fontSize: 13, color: "#4B5563", fontWeight: "500" },
-  freqTextActive: { color: "#1D4ED8", fontWeight: "700" },
-  daysRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 6,
-    marginBottom: 14,
-  },
-  dayPill: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
-    backgroundColor: "#F3F4F6",
-    alignItems: "center",
-  },
-  dayPillActive: { backgroundColor: "#3B82F6" },
-  dayText: { fontSize: 13, fontWeight: "600", color: "#4B5563" },
-  dayTextActive: { color: "#FFFFFF" },
-  infoNote: {
-    fontSize: 12,
-    color: "#4B5563",
-    backgroundColor: "#F3F4F6",
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  previewBox: {
-    backgroundColor: "#EFF6FF",
-    padding: 10,
-    borderRadius: 10,
-    marginBottom: 14,
-    alignItems: "center",
-  },
-  previewText: { fontSize: 13, color: "#1E3A8A" },
-});
