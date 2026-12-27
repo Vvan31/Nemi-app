@@ -10,11 +10,13 @@ import {
   Footprints,
   Minus,
   Plus,
+  RefreshCw,
   X,
 } from "lucide-react-native";
 import { useState } from "react";
 import {
   Modal,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -25,6 +27,11 @@ import { getSubGoalTodayStatus, useNemiStore } from "../store/useNemiStore";
 
 import { styles } from "@/styles/hoy";
 import { useT } from "../i18n";
+import {
+  ensureHealthConnectReady,
+  getTodaySteps,
+} from "../services/healthConnect";
+
 export default function HoyScreen() {
   const { t, lang } = useT();
   const router = useRouter();
@@ -32,10 +39,21 @@ export default function HoyScreen() {
     stepsToday,
     stepsTarget,
     addSteps,
+    setStepsToday, // <-- add this
     goals,
     getGoalProgress,
     toggleSubGoalForToday,
   } = useNemiStore();
+
+  const syncSteps = async () => {
+    if (Platform.OS !== "android") return;
+    const ready = await ensureHealthConnectReady();
+    if (!ready) return;
+    const steps = await getTodaySteps();
+    if (steps !== null) {
+      setStepsToday(steps);
+    }
+  };
 
   // Estado de los dropdowns
   const [openToday, setOpenToday] = useState(true);
@@ -209,6 +227,15 @@ export default function HoyScreen() {
               <Text style={styles.sectionTitle}>{t.stepsTitle}</Text>
             </View>
             <Text style={styles.pctBadge}>{stepsPct}%</Text>
+            {/**Boton refresh de pasos health connect */}
+            <View style={styles.rowCenter}>
+              {Platform.OS === "android" && (
+                <TouchableOpacity onPress={syncSteps} hitSlop={8}>
+                  <RefreshCw size={16} color="#3B82F6" />
+                </TouchableOpacity>
+              )}
+              <Text style={styles.pctBadge}>{stepsPct}%</Text>
+            </View>
           </View>
 
           <View style={styles.stepsNumberRow}>
@@ -275,7 +302,7 @@ export default function HoyScreen() {
           todayItems,
           openToday,
           () => setOpenToday((v) => !v),
-          "No tienes actividades diarias o semanales para hoy.",
+          t.emptyToday,
         )}
 
         {/* --- DROPDOWN 2: PENDIENTES DEL MES --- */}
@@ -294,7 +321,7 @@ export default function HoyScreen() {
             yearlyItems,
             openYearly,
             () => setOpenYearly((v) => !v),
-            t.emptyToday,
+            t.emptyYearly,
           )}
 
         {/* --- RESUMEN RÁPIDO DE METAS 8×8 --- */}
@@ -350,144 +377,6 @@ export default function HoyScreen() {
             </View>
           )}
         </View>
-
-        <Modal visible={quickExpense.open} transparent animationType="fade">
-          <View
-            style={{
-              flex: 1,
-              backgroundColor: "rgba(0,0,0,0.45)",
-              justifyContent: "center",
-              padding: 20,
-            }}
-          >
-            <View
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 16,
-                padding: 18,
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  marginBottom: 12,
-                }}
-              >
-                <Text style={{ fontSize: 16, fontWeight: "700" }}>
-                  {t.quickExpense}
-                </Text>
-                <TouchableOpacity
-                  onPress={() =>
-                    setQuickExpense((q) => ({ ...q, open: false }))
-                  }
-                >
-                  <X size={20} color="#6B7280" />
-                </TouchableOpacity>
-              </View>
-
-              <TextInput
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#D1D5DB",
-                  borderRadius: 10,
-                  padding: 10,
-                  marginBottom: 10,
-                }}
-                placeholder="Nombre (ej. Café Starbucks)"
-                value={quickExpense.title}
-                onChangeText={(title) =>
-                  setQuickExpense((q) => ({ ...q, title }))
-                }
-              />
-              <TextInput
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#D1D5DB",
-                  borderRadius: 10,
-                  padding: 10,
-                  marginBottom: 12,
-                }}
-                placeholder="Monto (MXN)"
-                keyboardType="numeric"
-                value={quickExpense.amount}
-                onChangeText={(amount) =>
-                  setQuickExpense((q) => ({ ...q, amount }))
-                }
-              />
-
-              <Text
-                style={{ fontSize: 13, fontWeight: "600", marginBottom: 8 }}
-              >
-                Categoría
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  gap: 8,
-                  marginBottom: 16,
-                }}
-              >
-                {expenseCats.map((c) => {
-                  const active = quickExpense.categoryId === c.id;
-                  return (
-                    <TouchableOpacity
-                      key={c.id}
-                      onPress={() =>
-                        setQuickExpense((q) => ({ ...q, categoryId: c.id }))
-                      }
-                      style={{
-                        paddingHorizontal: 12,
-                        paddingVertical: 7,
-                        borderRadius: 20,
-                        backgroundColor: active ? "#111827" : "#F3F4F6",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: active ? "#FFFFFF" : "#4B5563",
-                          fontSize: 13,
-                          fontWeight: "600",
-                        }}
-                      >
-                        {c.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              <TouchableOpacity
-                style={{
-                  backgroundColor: "#111827",
-                  paddingVertical: 12,
-                  borderRadius: 10,
-                  alignItems: "center",
-                }}
-                onPress={() => {
-                  const amt = parseFloat(quickExpense.amount);
-                  if (!quickExpense.title.trim() || isNaN(amt) || amt <= 0)
-                    return;
-                  addTransaction({
-                    title: quickExpense.title.trim(),
-                    amount: amt,
-                    type: "expense",
-                    categoryId:
-                      quickExpense.categoryId ||
-                      expenseCats[0]?.id ||
-                      "sin-categoria",
-                  });
-                  setQuickExpense((q) => ({ ...q, open: false }));
-                }}
-              >
-                <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
-                  {t.saveExpense}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
       </ScrollView>
       {/* --- BOTÓN FLOTANTE (FAB) ABAJO A LA DERECHA --- */}
       <TouchableOpacity
@@ -505,9 +394,7 @@ export default function HoyScreen() {
         <Plus size={26} color="#FFFFFF" />
       </TouchableOpacity>
       {/* --- MODAL DE GASTO RÁPIDO (déjalo aquí afuera del ScrollView) --- */}
-      Esos dos textos (`Gasto rápido` y `Guardar gasto`) **ya existen en tu
-      diccionario** `src/i18n/index.ts` como `t.quickExpense` y `t.saveExpense`,
-      así que no hace falta agregar nada nuevo al diccionario.
+
       <Modal visible={quickExpense.open} transparent animationType="fade">
         <View
           style={{
@@ -641,7 +528,6 @@ export default function HoyScreen() {
           </View>
         </View>
       </Modal>
-      ```
     </View>
   );
 }

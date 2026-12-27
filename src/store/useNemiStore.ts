@@ -96,7 +96,7 @@ interface NemiState {
   stepsTarget: number;
   addSteps: (amount: number) => void;
   setStepsTarget: (target: number) => void;
-
+  setStepsToday: (steps: number) => void;
   goals: PrimaryGoal[];
   addGoal: (title: string, color: string, icon?: string) => void;
   updateGoal: (
@@ -137,7 +137,7 @@ export const useNemiStore = create<NemiState>()(
           stepsToday: Math.max(0, state.stepsToday + amount),
         })),
       setStepsTarget: (target) => set({ stepsTarget: Math.max(0, target) }),
-
+      setStepsToday: (steps) => set({ stepsToday: Math.max(0, steps) }),
       goals: [],
       addGoal: (title, color, icon = "target") =>
         set((state) => ({
