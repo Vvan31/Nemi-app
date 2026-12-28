@@ -5,9 +5,11 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  Download,
   Pencil,
   Plus,
   Trash2,
+  Upload,
   X,
 } from "lucide-react-native";
 import { useState } from "react";
@@ -34,8 +36,10 @@ import {
 import { TransactionType } from "../types/finance";
 import { SubGoalFrequency } from "../types/goals";
 
+import { exportLocalBackup, importLocalBackup } from "@/services/backupService";
 import { COLORS as THEME, commonStyles } from "../styles/common";
 import { configStyles as styles } from "../styles/config";
+
 
 const GOAL_COLORS = [
   "#0A0A0D", // negro carbón (minimalista)
@@ -126,6 +130,45 @@ export default function ConfigScreen() {
         setSubModal((m) => ({ ...m, [field]: formatted }));
       }
     };
+
+    // Export import information
+    const handleExport = async () => {
+      try {
+        const res = await exportLocalBackup();
+        if (!res.ok && res.message) {
+          Alert.alert("No se pudo exportar", res.message);
+        }
+      } catch {
+        Alert.alert("Error", "Ocurrió un problema al generar el archivo.");
+      }
+    };
+
+      const handleImport = () => {
+        Alert.alert(
+          "Importar respaldo",
+          "Esto reemplazará tus metas y finanzas actuales con los datos del archivo .json. ¿Continuar?",
+          [
+            { text: "Cancelar", style: "cancel" },
+            {
+              text: "Importar",
+              style: "destructive",
+              onPress: async () => {
+                try {
+                  const res = await importLocalBackup();
+                  if (res.cancelled) return;
+                  if (res.ok) {
+                    Alert.alert("Listo", res.message || "Datos importados.");
+                  } else {
+                    Alert.alert("Error", res.message || "Archivo inválido.");
+                  }
+                } catch {
+                  Alert.alert("Error", "No se pudo leer el archivo seleccionado.");
+                }
+              },
+            },
+          ],
+        );
+      };
 
 
 // Formato legible para guardar en el store (YYYY-MM-DD)
@@ -655,6 +698,56 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
           </View>
         )}
       </View>
+
+      <View style={commonStyles.sectionCard}>
+        <Text style={commonStyles.sectionTitle}>Respaldo local</Text>
+        <Text style={{ fontSize: 13, color: "#6B7280", marginTop: 4, marginBottom: 14 }}>
+          Descarga tus datos en un archivo .json o importa un respaldo previo para
+          poblar la app.
+        </Text>
+
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              backgroundColor: "#0B0B0D",
+              paddingVertical: 12,
+              borderRadius: 12,
+            }}
+            onPress={handleExport}
+          >
+            <Download size={16} color="#FFB703" />
+            <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 13 }}>
+              Exportar
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              backgroundColor: "#F6F6F8",
+              borderWidth: 1,
+              borderColor: "#ECEEF2",
+              paddingVertical: 12,
+              borderRadius: 12,
+            }}
+            onPress={handleImport}
+          >
+            <Upload size={16} color="#0B0B0D" />
+            <Text style={{ color: "#0B0B0D", fontWeight: "700", fontSize: 13 }}>
+              Importar
+            </Text>
+          </TouchableOpacity>
+          </View>
+        </View>
 
       {/* --- MODAL META PRIMARIA --- */}
       <Modal visible={goalModal.open} transparent animationType="fade">
