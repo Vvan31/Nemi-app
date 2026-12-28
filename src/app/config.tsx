@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import {
   Alert,
+  ImageBackground,
   Modal,
   ScrollView,
   Switch,
@@ -27,18 +28,18 @@ import {
 import { TransactionType } from "../types/finance";
 import { SubGoalFrequency } from "../types/goals";
 
-import { commonStyles } from "../styles/common";
+import { COLORS as THEME, commonStyles } from "../styles/common";
 import { configStyles as styles } from "../styles/config";
 
-const COLORS = [
-  "#3B82F6",
-  "#10B981",
-  "#F59E0B",
-  "#EC4899",
-  "#8B5CF6",
-  "#EF4444",
-  "#06B6D4",
-  "#6366F1",
+const GOAL_COLORS = [
+  "#0A0A0D", // negro carbón (minimalista)
+  "#F59E0B", // ámbar calor
+  "#FF6B1A", // naranja térmico
+  "#FF3358", // rojo coral
+  "#D9267B", // magenta profundo
+  "#7C3AED", // violeta aura
+  "#4338CA", // índigo eléctrico
+  "#2563EB", // azul cobalto
 ];
 
 const WEEK_DAYS = [
@@ -86,7 +87,7 @@ export default function ConfigScreen() {
     id?: string;
     title: string;
     color: string;
-  }>({ open: false, title: "", color: COLORS[0] });
+  }>({ open: false, title: "", color: GOAL_COLORS[0] });
 
   const defaultStart = getTodayKey();
   const defaultEnd = "2027-12-31";
@@ -188,35 +189,99 @@ export default function ConfigScreen() {
       : type === "income"
         ? t.txIncome
         : t.txSaving;
+
   return (
     <ScrollView
-      style={commonStyles.container}
+      style={commonStyles.screen}
       contentContainerStyle={commonStyles.content}
     >
-      <Text style={commonStyles.header}>{t.configTitle}</Text>
+      <View style={commonStyles.header}>
+        <View>
+          <Text style={commonStyles.kicker}>NEMI</Text>
+          <Text style={commonStyles.screenTitle}>{t.configTitle}</Text>
+        </View>
+      </View>
 
-      {/* --- SELECTOR DE IDIOMA --- */}
-      <View style={commonStyles.sectionCard}>
-        <View style={[commonStyles.row, { justifyContent: "space-between" }]}>
-          <Text style={commonStyles.sectionTitle}>{t.language}</Text>
-          <View style={commonStyles.row}>
-            {(["es", "en"] as const).map((l) => (
-              <TouchableOpacity
-                key={l}
-                onPress={() => setLang(l)}
-                style={[
-                  styles.freqPill,
-                  { paddingHorizontal: 14, flex: 0 },
-                  lang === l && styles.freqPillActive,
-                ]}
-              >
-                <Text
-                  style={[styles.freqText, lang === l && styles.freqTextActive]}
+     {/* --- SELECTOR DE IDIOMA (BENTO NEGRO CON CALOR + GLOSS) --- */}
+      <View style={commonStyles.bentoDark}>
+        <ImageBackground
+          source={require("@/assets/images/heatline.jpg")}
+          resizeMode="cover"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            opacity: 0.72,
+          }}
+        />
+        {/* Velo oscuro / ahumado para que el texto blanco siempre resalte */}
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(10, 10, 13, 0.42)",
+          }}
+        />
+
+        {/* Contenido */}
+        <View style={commonStyles.rowBetween}>
+          <View>
+            <Text
+              style={{
+                fontSize: 10,
+                fontWeight: "700",
+                letterSpacing: 1.4,
+                textTransform: "uppercase",
+                color: "rgba(255, 255, 255, 0.65)",
+                marginBottom: 4,
+              }}
+            >
+              PREFERENCIAS
+            </Text>
+            <Text style={commonStyles.sectionTitleOnDark}>{t.language}</Text>
+          </View>
+
+          <View
+            style={{
+              flexDirection: "row",
+              columnGap: 6,
+              backgroundColor: "rgba(255, 255, 255, 0.14)",
+              padding: 4,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
+          >
+            {(["es", "en"] as const).map((l) => {
+              const active = lang === l;
+              return (
+                <TouchableOpacity
+                  key={l}
+                  onPress={() => setLang(l)}
+                  style={{
+                    paddingHorizontal: 14,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    backgroundColor: active ? "#FFFFFF" : "transparent",
+                  }}
                 >
-                  {l === "es" ? "ES" : "EN"}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: active ? "800" : "600",
+                      color: active ? "#0A0A0D" : "rgba(255, 255, 255, 0.85)",
+                    }}
+                  >
+                    {l === "es" ? "ES" : "EN"}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </View>
@@ -232,9 +297,9 @@ export default function ConfigScreen() {
         >
           <Text style={styles.accordionTitle}>{t.habitsAndGoals}</Text>
           {openHabitsSection ? (
-            <ChevronUp size={22} color="#111827" />
+            <ChevronUp size={22} color={THEME.white} />
           ) : (
-            <ChevronDown size={22} color="#111827" />
+            <ChevronDown size={22} color={THEME.textSecondary} />
           )}
         </TouchableOpacity>
 
@@ -243,13 +308,14 @@ export default function ConfigScreen() {
             {/* --- META DE PASOS --- */}
             <View style={styles.innerBlock}>
               <Text style={commonStyles.sectionTitle}>{t.dailyStepsGoal}</Text>
-              <View style={[commonStyles.row, { marginTop: 8 }]}>
+              <View style={[commonStyles.row, { marginTop: 10, columnGap: 10 }]}>
                 <TextInput
                   style={[commonStyles.input, { flex: 1, marginBottom: 0 }]}
                   keyboardType="numeric"
                   value={stepsInput}
                   onChangeText={setStepsInput}
                   placeholder="6000"
+                  placeholderTextColor={THEME.placeholder}
                 />
                 <TouchableOpacity
                   style={commonStyles.primaryBtn}
@@ -269,10 +335,10 @@ export default function ConfigScreen() {
               <TouchableOpacity
                 style={commonStyles.addBtn}
                 onPress={() =>
-                  setGoalModal({ open: true, title: "", color: COLORS[0] })
+                  setGoalModal({ open: true, title: "", color: GOAL_COLORS[0] })
                 }
               >
-                <Plus size={16} color="#fff" />
+                <Plus size={15} color={THEME.white} />
                 <Text style={commonStyles.addBtnText}>{t.newGoal}</Text>
               </TouchableOpacity>
             </View>
@@ -292,7 +358,7 @@ export default function ConfigScreen() {
                         style={[styles.colorDot, { backgroundColor: g.color }]}
                       />
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.itemTitle, { fontWeight: "600" }]}>
+                        <Text style={styles.itemTitle}>
                           {g.title} ({g.subGoals.length}/8)
                         </Text>
                         <Text style={styles.hintText}>
@@ -301,7 +367,6 @@ export default function ConfigScreen() {
                       </View>
                       <View style={styles.actions}>
                         <TouchableOpacity
-                        style={{ marginRight: 10 }}
                           onPress={() =>
                             setGoalModal({
                               open: true,
@@ -311,19 +376,19 @@ export default function ConfigScreen() {
                             })
                           }
                         >
-                          <Pencil size={17} color="#6B7280" />
+                          <Pencil size={17} color={THEME.textSecondary} />
                         </TouchableOpacity>
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           onPress={() =>
                             confirmDelete(g.title, () => deleteGoal(g.id))
                           }
                         >
-                          <Trash2 size={17} color="#EF4444" />
+                          <Trash2 size={17} color={THEME.danger} />
                         </TouchableOpacity>
                         {isOpen ? (
-                          <ChevronUp size={18} color="#374151" />
+                          <ChevronUp size={18} color={THEME.white} />
                         ) : (
-                          <ChevronDown size={18} color="#374151" />
+                          <ChevronDown size={18} color={THEME.textMuted} />
                         )}
                       </View>
                     </TouchableOpacity>
@@ -355,7 +420,7 @@ export default function ConfigScreen() {
                                   })
                                 }
                               >
-                                <Pencil size={16} color="#6B7280" />
+                                <Pencil size={16} color={THEME.textSecondary} />
                               </TouchableOpacity>
                               <TouchableOpacity
                                 onPress={() =>
@@ -364,7 +429,7 @@ export default function ConfigScreen() {
                                   )
                                 }
                               >
-                                <Trash2 size={16} color="#EF4444" />
+                                <Trash2 size={16} color={THEME.danger} />
                               </TouchableOpacity>
                             </View>
                           </View>
@@ -384,7 +449,7 @@ export default function ConfigScreen() {
                             })
                           }
                         >
-                          <Plus size={14} color="#3B82F6" />
+                          <Plus size={14} color={THEME.heatYellow} />
                           <Text style={styles.addSubText}>{t.addSubgoal}</Text>
                         </TouchableOpacity>
                       </View>
@@ -408,9 +473,9 @@ export default function ConfigScreen() {
         >
           <Text style={styles.accordionTitle}>{t.finance}</Text>
           {openFinanceSection ? (
-            <ChevronUp size={22} color="#111827" />
+            <ChevronUp size={22} color={THEME.white} />
           ) : (
-            <ChevronDown size={22} color="#111827" />
+            <ChevronDown size={22} color={THEME.textSecondary} />
           )}
         </TouchableOpacity>
 
@@ -433,7 +498,7 @@ export default function ConfigScreen() {
                   })
                 }
               >
-                <Plus size={16} color="#fff" />
+                <Plus size={15} color={THEME.white} />
                 <Text style={commonStyles.addBtnText}>{t.account}</Text>
               </TouchableOpacity>
             </View>
@@ -445,9 +510,7 @@ export default function ConfigScreen() {
                 <View key={a.id} style={styles.goalBox}>
                   <View style={styles.goalHeader}>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.itemTitle, { fontWeight: "600" }]}>
-                        {a.name}
-                      </Text>
+                      <Text style={styles.itemTitle}>{a.name}</Text>
                       <Text style={styles.hintText}>
                         ${a.balance.toLocaleString("es-MX")} · {a.annualRatePct}
                         % {t.annualPctLabel}
@@ -469,14 +532,14 @@ export default function ConfigScreen() {
                           })
                         }
                       >
-                        <Pencil size={17} color="#6B7280" />
+                        <Pencil size={17} color={THEME.textSecondary} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() =>
                           confirmDelete(a.name, () => deleteAccount(a.id))
                         }
                       >
-                        <Trash2 size={17} color="#EF4444" />
+                        <Trash2 size={17} color={THEME.danger} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -496,7 +559,7 @@ export default function ConfigScreen() {
                   setCatModal({ open: true, name: "", type: "expense" })
                 }
               >
-                <Plus size={16} color="#fff" />
+                <Plus size={15} color={THEME.white} />
                 <Text style={commonStyles.addBtnText}>{t.category}</Text>
               </TouchableOpacity>
             </View>
@@ -507,7 +570,7 @@ export default function ConfigScreen() {
                   <Text
                     style={[
                       styles.itemTitle,
-                      !c.active && { color: "#9CA3AF" },
+                      !c.active && { color: THEME.textMuted },
                     ]}
                   >
                     {c.name}
@@ -518,13 +581,18 @@ export default function ConfigScreen() {
                   <Switch
                     value={c.active}
                     onValueChange={() => toggleCategoryActive(c.id)}
+                    trackColor={{
+                      false: "rgba(255,255,255,0.12)",
+                      true: THEME.white,
+                    }}
+                    thumbColor={c.active ? THEME.black : THEME.textSecondary}
                   />
                   <TouchableOpacity
                     onPress={() =>
                       confirmDelete(c.name, () => deleteCategory(c.id))
                     }
                   >
-                    <Trash2 size={16} color="#EF4444" />
+                    <Trash2 size={16} color={THEME.danger} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -543,23 +611,26 @@ export default function ConfigScreen() {
               </Text>
               <TouchableOpacity
                 onPress={() =>
-                  setGoalModal({ open: false, title: "", color: COLORS[0] })
+                  setGoalModal({
+                    open: false,
+                    title: "",
+                    color: GOAL_COLORS[0],
+                  })
                 }
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={THEME.textSecondary} />
               </TouchableOpacity>
             </View>
             <TextInput
               style={commonStyles.input}
               placeholder={t.goalPlaceholder}
-              placeholderTextColor="#9CA3AF"
-
+              placeholderTextColor={THEME.placeholder}
               value={goalModal.title}
               onChangeText={(title) => setGoalModal((m) => ({ ...m, title }))}
             />
             <Text style={commonStyles.label}>{t.color}</Text>
             <View style={styles.colorRow}>
-              {COLORS.map((c) => (
+              {GOAL_COLORS.map((c) => (
                 <TouchableOpacity
                   key={c}
                   onPress={() => setGoalModal((m) => ({ ...m, color: c }))}
@@ -581,7 +652,11 @@ export default function ConfigScreen() {
                     color: goalModal.color,
                   });
                 else addGoal(goalModal.title, goalModal.color);
-                setGoalModal({ open: false, title: "", color: COLORS[0] });
+                setGoalModal({
+                  open: false,
+                  title: "",
+                  color: GOAL_COLORS[0],
+                });
               }}
             >
               <Text style={commonStyles.primaryBtnText}>{t.saveGoal}</Text>
@@ -601,13 +676,13 @@ export default function ConfigScreen() {
               <TouchableOpacity
                 onPress={() => setSubModal((m) => ({ ...m, open: false }))}
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={THEME.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <TextInput
               style={commonStyles.input}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.placeholder}
               placeholder={t.subgoalPlaceholder}
               value={subModal.title}
               onChangeText={(title) => setSubModal((m) => ({ ...m, title }))}
@@ -684,11 +759,11 @@ export default function ConfigScreen() {
             )}
 
             <Text style={commonStyles.label}>{t.dateRangeLabel}</Text>
-            <View style={commonStyles.row}>
+            <View style={[commonStyles.row, { columnGap: 10 }]}>
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.startDatePlaceholder}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={THEME.placeholder}
                 value={subModal.startDate}
                 onChangeText={(startDate) =>
                   setSubModal((m) => ({ ...m, startDate }))
@@ -697,7 +772,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.endDatePlaceholder}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={THEME.placeholder}
                 value={subModal.endDate}
                 onChangeText={(endDate) =>
                   setSubModal((m) => ({ ...m, endDate }))
@@ -708,7 +783,7 @@ export default function ConfigScreen() {
             <View style={styles.previewBox}>
               <Text style={styles.previewText}>
                 {t.autoTargetPreview}{" "}
-                <Text style={{ fontWeight: "800", color: "#1D4ED8" }}>
+                <Text style={{ fontWeight: "800", color: THEME.heatYellow }}>
                   0 / {computedTarget} {subModal.unit}
                 </Text>
               </Text>
@@ -754,12 +829,12 @@ export default function ConfigScreen() {
               <TouchableOpacity
                 onPress={() => setAccModal((m) => ({ ...m, open: false }))}
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={THEME.textSecondary} />
               </TouchableOpacity>
             </View>
             <TextInput
               style={commonStyles.input}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.placeholder}
               placeholder={t.accountNamePlaceholder}
               value={accModal.name}
               onChangeText={(name) => setAccModal((m) => ({ ...m, name }))}
@@ -767,18 +842,18 @@ export default function ConfigScreen() {
             <TextInput
               style={commonStyles.input}
               placeholder={t.balancePlaceholder}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.placeholder}
               keyboardType="numeric"
               value={accModal.balance}
               onChangeText={(balance) =>
                 setAccModal((m) => ({ ...m, balance }))
               }
             />
-            <View style={commonStyles.row}>
+            <View style={[commonStyles.row, { columnGap: 10 }]}>
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.annualRatePlaceholder}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={THEME.placeholder}
                 keyboardType="numeric"
                 value={accModal.annualRatePct}
                 onChangeText={(annualRatePct) =>
@@ -788,7 +863,7 @@ export default function ConfigScreen() {
               <TextInput
                 style={[commonStyles.input, { flex: 1 }]}
                 placeholder={t.capPlaceholder}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={THEME.placeholder}
                 keyboardType="numeric"
                 value={accModal.capAmount}
                 onChangeText={(capAmount) =>
@@ -832,13 +907,13 @@ export default function ConfigScreen() {
               <TouchableOpacity
                 onPress={() => setCatModal((m) => ({ ...m, open: false }))}
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={THEME.textSecondary} />
               </TouchableOpacity>
             </View>
             <TextInput
               style={commonStyles.input}
               placeholder={t.categoryPlaceholder}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={THEME.placeholder}
               value={catModal.name}
               onChangeText={(name) => setCatModal((m) => ({ ...m, name }))}
             />

@@ -10,10 +10,11 @@ import {
   Footprints,
   Plus,
   RefreshCw,
-  X
+  X,
 } from "lucide-react-native";
 import { useState } from "react";
 import {
+  ImageBackground,
   Modal,
   Platform,
   ScrollView,
@@ -24,6 +25,7 @@ import {
 } from "react-native";
 import { getSubGoalTodayStatus, useNemiStore } from "../store/useNemiStore";
 
+import { COLORS } from "@/styles/common";
 import { styles } from "@/styles/hoy";
 import { useT } from "../i18n";
 import {
@@ -37,15 +39,14 @@ export default function HoyScreen() {
   const {
     stepsToday,
     stepsTarget,
-    addSteps,
-    setStepsToday, // <-- add this
+    setStepsToday,
     goals,
     getGoalProgress,
     toggleSubGoalForToday,
   } = useNemiStore();
 
   const syncSteps = async () => {
-    if (Platform.OS !== "android") return;
+    if (Platform.OS !== "web") return;
     const ready = await ensureHealthConnectReady();
     if (!ready) return;
     const steps = await getTodaySteps();
@@ -54,7 +55,6 @@ export default function HoyScreen() {
     }
   };
 
-  // Estado de los dropdowns
   const [openToday, setOpenToday] = useState(true);
   const [openMonthly, setOpenMonthly] = useState(true);
   const [openYearly, setOpenYearly] = useState(false);
@@ -65,7 +65,6 @@ export default function HoyScreen() {
       : 0;
   const stepsCompleted = stepsToday >= stepsTarget;
 
-  // Clasificamos las submetas según su frecuencia
   const allItems = goals.flatMap((g) =>
     g.subGoals.map((s) => {
       const { showToday, doneToday } = getSubGoalTodayStatus(s);
@@ -98,7 +97,6 @@ export default function HoyScreen() {
     { weekday: "long", day: "numeric", month: "long" },
   );
 
-  // Helper reutilizable para renderizar cada dropdown
   const renderDropdown = (
     title: string,
     items: typeof allItems,
@@ -121,9 +119,9 @@ export default function HoyScreen() {
               {doneCount} / {items.length}
             </Text>
             {isOpen ? (
-              <ChevronUp size={20} color="#374151" />
+              <ChevronUp size={18} color={COLORS.text} />
             ) : (
-              <ChevronDown size={20} color="#374151" />
+              <ChevronDown size={18} color={COLORS.textMuted} />
             )}
           </View>
         </TouchableOpacity>
@@ -138,7 +136,7 @@ export default function HoyScreen() {
                   onPress={() => router.push("/config")}
                 >
                   <Text style={styles.linkBtnText}>{t.goConfig}</Text>
-                  <ArrowRight size={14} color="#3B82F6" />
+                  <ArrowRight size={14} color={COLORS.text} />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -152,9 +150,9 @@ export default function HoyScreen() {
                   }
                 >
                   {item.doneToday ? (
-                    <CheckCircle2 size={22} color="#10B981" />
+                    <CheckCircle2 size={22} color={COLORS.black} />
                   ) : (
-                    <Circle size={22} color="#D1D5DB" />
+                    <Circle size={22} color={COLORS.borderStrong} />
                   )}
                   <View style={{ flex: 1 }}>
                     <Text
@@ -208,90 +206,67 @@ export default function HoyScreen() {
         <Text style={styles.dateText}>{todayFormatted}</Text>
         <Text style={styles.header}>{t.todayGreeting}</Text>
 
-        {/* --- TARJETA DE PASOS --- */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
+        {/* --- BENTO HERO NEGRO: PASOS (con calor + efecto gloss/ruido) --- */}
+        <View style={styles.heroDark}>
+          <ImageBackground
+            source={require("@/assets/images/heat-bg.jpeg")}
+            resizeMode="cover"
+            // blurRadius={12}
+            style={styles.heatBg}
+          />
+          <View style={styles.heatScrim} />
+
+          <View style={styles.heroTopRow}>
             <View style={styles.rowCenter}>
-              <View
-                style={[
-                  styles.iconBadge,
-                  stepsCompleted && styles.iconBadgeSuccess,
-                ]}
-              >
-                <Footprints
-                  size={18}
-                  color={stepsCompleted ? "#059669" : "#3B82F6"}
-                />
+              <View style={styles.iconBadgeDark}>
+                <Footprints size={17} color={COLORS.white} />
               </View>
-              <Text style={styles.sectionTitle}>{t.stepsTitle}</Text>
+              <Text style={styles.heroTitle}>{t.stepsTitle}</Text>
             </View>
-            {/**Boton refresh de pasos health connect */}
-            <View style={styles.rowCenter}>
-              {Platform.OS === "android" && (
-                <TouchableOpacity onPress={syncSteps} hitSlop={8}>
-                  <RefreshCw size={16} color="#3B82F6" />
-                </TouchableOpacity>
-              )}
-              {/* <Text style={styles.pctBadge}>{stepsPct}%</Text> */}
-            </View>
+
+            {Platform.OS === "web" && (
+              <TouchableOpacity
+                style={styles.syncBtnDark}
+                onPress={syncSteps}
+                hitSlop={8}
+              >
+                <RefreshCw size={15} color={COLORS.white} />
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={styles.stepsNumberRow}>
-            <Text style={styles.stepsBig}>{stepsToday.toLocaleString()}</Text>
-            <Text style={styles.stepsTarget}>
+            <Text style={styles.stepsBigDark}>
+              {stepsToday.toLocaleString()}
+            </Text>
+            <Text style={styles.stepsTargetDark}>
               {" "}
               / {stepsTarget.toLocaleString()}
             </Text>
           </View>
 
-          <View style={styles.barTrack}>
+          <View style={styles.barTrackDark}>
             <View
               style={[
                 styles.barFill,
                 {
                   width: `${stepsPct}%`,
-                  backgroundColor: stepsCompleted ? "#10B981" : "#3B82F6",
+                  backgroundColor: COLORS.white,
                 },
               ]}
             />
           </View>
 
           {stepsCompleted ? (
-            <View style={styles.rewardBanner}>
-              <Coffee size={16} color="#065F46" />
-              <Text style={styles.rewardText}>{t.stepsReward}</Text>
+            <View style={styles.rewardBannerDark}>
+              <Coffee size={15} color={COLORS.white} />
+              <Text style={styles.rewardTextDark}>{t.stepsReward}</Text>
             </View>
           ) : (
-            <Text style={styles.stepsRemaining}>
+            <Text style={styles.stepsRemainingDark}>
               {t.stepsRemaining((stepsTarget - stepsToday).toLocaleString())}
             </Text>
           )}
-
-          {/* <View style={styles.simRow}>
-            <TouchableOpacity
-              style={styles.simBtn}
-              onPress={() => addSteps(-500)}
-            >
-              <Minus size={14} color="#374151" />
-              <Text style={styles.simBtnText}>500</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.simBtn}
-              onPress={() => addSteps(500)}
-            >
-              <Plus size={14} color="#374151" />
-              <Text style={styles.simBtnText}>500</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.simBtn, styles.simBtnPrimary]}
-              onPress={() => addSteps(1000)}
-            >
-              <Plus size={14} color="#FFFFFF" />
-              <Text style={[styles.simBtnText, { color: "#FFFFFF" }]}>
-                1,000
-              </Text>
-            </TouchableOpacity>
-          </View> */}
         </View>
 
         {/* --- DROPDOWN 1: PARA HOY (Diarias y Semanales) --- */}
@@ -312,7 +287,7 @@ export default function HoyScreen() {
           t.emptyMonthly,
         )}
 
-        {/* --- DROPDOWN 3: PENDIENTES DEL AÑO (solo si tienes alguna) --- */}
+        {/* --- DROPDOWN 3: PENDIENTES DEL AÑO --- */}
         {yearlyItems.length > 0 &&
           renderDropdown(
             t.yearlyPending,
@@ -323,20 +298,21 @@ export default function HoyScreen() {
           )}
 
         {/* --- RESUMEN RÁPIDO DE METAS 8×8 --- */}
-        <View style={styles.card}>
+        {/* --- RESUMEN RÁPIDO DE METAS 8×8 (BLOQUE BENTO NEGRO) --- */}
+        <View style={styles.goalsCardDark}>
           <View style={styles.cardHeader}>
-            <Text style={styles.sectionTitle}>{t.yourGoals}</Text>
+            <Text style={styles.sectionTitleDark}>{t.yourGoals}</Text>
             <TouchableOpacity
               style={styles.rowCenter}
               onPress={() => router.push("/metas")}
             >
-              <Text style={styles.linkBtnText}>{t.seeAll}</Text>
-              <ArrowRight size={14} color="#3B82F6" />
+              <Text style={styles.linkBtnTextDark}>{t.seeAll}</Text>
+              <ArrowRight size={14} color={COLORS.heatYellow} />
             </TouchableOpacity>
           </View>
 
           {goals.length === 0 ? (
-            <Text style={styles.emptyText}>{t.goConfig}</Text>
+            <Text style={styles.emptyTextDark}>{t.goConfig}</Text>
           ) : (
             <View style={styles.goalsSummaryList}>
               {goals.slice(0, 4).map((g) => {
@@ -355,13 +331,16 @@ export default function HoyScreen() {
                             { backgroundColor: g.color },
                           ]}
                         />
-                        <Text style={styles.goalMiniTitle} numberOfLines={1}>
+                        <Text
+                          style={styles.goalMiniTitleDark}
+                          numberOfLines={1}
+                        >
                           {g.title}
                         </Text>
                       </View>
-                      <Text style={styles.goalMiniPct}>{pct}%</Text>
+                      <Text style={styles.goalMiniPctDark}>{pct}%</Text>
                     </View>
-                    <View style={styles.miniBarTrack}>
+                    <View style={styles.miniBarTrackDark}>
                       <View
                         style={[
                           styles.barFill,
@@ -374,9 +353,11 @@ export default function HoyScreen() {
               })}
             </View>
           )}
+        
         </View>
       </ScrollView>
-      {/* --- BOTÓN FLOTANTE (FAB) ABAJO A LA DERECHA --- */}
+
+      {/* --- BOTÓN FLOTANTE (FAB) --- */}
       <TouchableOpacity
         style={styles.fab}
         activeOpacity={0.85}
@@ -389,53 +370,25 @@ export default function HoyScreen() {
           })
         }
       >
-        <Plus size={26} color="#FFFFFF" />
+        <Plus size={24} color={COLORS.white} />
       </TouchableOpacity>
-      {/* --- MODAL DE GASTO RÁPIDO (déjalo aquí afuera del ScrollView) --- */}
 
+      {/* --- MODAL DE GASTO RÁPIDO --- */}
       <Modal visible={quickExpense.open} transparent animationType="fade">
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0,0,0,0.45)",
-            justifyContent: "center",
-            padding: 20,
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: "#FFFFFF",
-              borderRadius: 16,
-              padding: 18,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginBottom: 12,
-              }}
-            >
-              <Text style={{ fontSize: 16, fontWeight: "700" }}>
-                {t.quickExpense}
-              </Text>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t.quickExpense}</Text>
               <TouchableOpacity
                 onPress={() => setQuickExpense((q) => ({ ...q, open: false }))}
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={COLORS.textMuted} />
               </TouchableOpacity>
             </View>
 
             <TextInput
-              style={{
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                borderRadius: 10,
-                padding: 10,
-                marginBottom: 10,
-                color: "#111827",
-              }}
-              placeholderTextColor="#9CA3AF"
+              style={styles.input}
+              placeholderTextColor={COLORS.placeholder}
               placeholder={t.namePlaceholder}
               value={quickExpense.title}
               onChangeText={(title) =>
@@ -443,15 +396,8 @@ export default function HoyScreen() {
               }
             />
             <TextInput
-              style={{
-                borderWidth: 1,
-                borderColor: "#D1D5DB",
-                borderRadius: 10,
-                padding: 10,
-                marginBottom: 12,
-                color: "#111827",
-              }}
-              placeholderTextColor="#9CA3AF"
+              style={styles.input}
+              placeholderTextColor={COLORS.placeholder}
               placeholder={t.amountPlaceholder}
               keyboardType="numeric"
               value={quickExpense.amount}
@@ -460,17 +406,8 @@ export default function HoyScreen() {
               }
             />
 
-            <Text style={{ fontSize: 13, fontWeight: "600", marginBottom: 8 }}>
-              {t.category}
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: 8,
-                marginBottom: 16,
-              }}
-            >
+            <Text style={styles.modalLabel}>{t.category}</Text>
+            <View style={styles.catRow}>
               {expenseCats.map((c) => {
                 const active = quickExpense.categoryId === c.id;
                 return (
@@ -479,19 +416,13 @@ export default function HoyScreen() {
                     onPress={() =>
                       setQuickExpense((q) => ({ ...q, categoryId: c.id }))
                     }
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 7,
-                      borderRadius: 20,
-                      backgroundColor: active ? "#111827" : "#F3F4F6",
-                    }}
+                    style={[styles.catPill, active && styles.catPillActive]}
                   >
                     <Text
-                      style={{
-                        color: active ? "#FFFFFF" : "#4B5563",
-                        fontSize: 13,
-                        fontWeight: "600",
-                      }}
+                      style={[
+                        styles.catPillText,
+                        active && styles.catPillTextActive,
+                      ]}
                     >
                       {c.name}
                     </Text>
@@ -501,12 +432,7 @@ export default function HoyScreen() {
             </View>
 
             <TouchableOpacity
-              style={{
-                backgroundColor: "#111827",
-                paddingVertical: 12,
-                borderRadius: 10,
-                alignItems: "center",
-              }}
+              style={styles.saveBtn}
               onPress={() => {
                 const amt = parseFloat(quickExpense.amount);
                 if (!quickExpense.title.trim() || isNaN(amt) || amt <= 0)
@@ -523,9 +449,7 @@ export default function HoyScreen() {
                 setQuickExpense((q) => ({ ...q, open: false }));
               }}
             >
-              <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
-                {t.saveExpense}
-              </Text>
+              <Text style={styles.saveBtnText}>{t.saveExpense}</Text>
             </TouchableOpacity>
           </View>
         </View>

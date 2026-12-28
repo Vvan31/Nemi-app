@@ -95,7 +95,7 @@ export const translations = {
     dateRangeLabel: "Rango de fechas (AAAA-MM-DD)",
     startDatePlaceholder: "Inicio",
     endDatePlaceholder: "Fin",
-    autoTargetPreview: "Meta calculada automáticamente:",
+    autoTargetPreview: "Meta auto-calculada:",
     saveSubgoal: "Guardar submeta",
 
     // Config - Finanzas
@@ -119,6 +119,21 @@ export const translations = {
     txExpense: "Gasto",
     txIncome: "Ingreso",
     txSaving: "Ahorro",
+
+
+    //Notification 
+    notifChannelName: "Recordatorios diarios",
+    notifMorningTitle: "Buenos días · Nemi",
+    notifMorningPending: (count: number) =>
+      `Tienes ${count} ${count === 1 ? "pendiente" : "pendientes"} para hoy.`,
+    notifMorningEmpty: "No tienes pendientes para hoy. ¡Buen día!",
+    notifEveningTitle: "Revisión de la tarde · Nemi",
+    notifEveningPendingCount: (count: number) =>
+      `${count} ${count === 1 ? "pendiente" : "pendientes"}`,
+    notifEveningStepsLeft: (steps: string) => `${steps} pasos restantes`,
+    notifEveningBody: (parts: string) => `Aún te falta: ${parts}.`,
+    notifEveningJoiner: " y ",
+    notifEveningAllDone: "¡Todo listo hoy! Cumpliste tus metas y pasos.",
   },
   en: {
     // Tabs
@@ -233,6 +248,20 @@ export const translations = {
     txExpense: "Expense",
     txIncome: "Income",
     txSaving: "Saving",
+
+    // Notification
+    notifChannelName: "Daily reminders",
+    notifMorningTitle: "Good morning · Nemi",
+    notifMorningPending: (count: number) =>
+      `You have ${count} pending ${count === 1 ? "item" : "items"} today.`,
+    notifMorningEmpty: "No pending items for today. Have a great day!",
+    notifEveningTitle: "Evening check-in · Nemi",
+    notifEveningPendingCount: (count: number) =>
+      `${count} pending ${count === 1 ? "item" : "items"}`,
+    notifEveningStepsLeft: (steps: string) => `${steps} steps left`,
+    notifEveningBody: (parts: string) => `Still left today: ${parts}.`,
+    notifEveningJoiner: " and ",
+    notifEveningAllDone: "All set today! You completed your goals and steps.",
   },
 } as const;
 

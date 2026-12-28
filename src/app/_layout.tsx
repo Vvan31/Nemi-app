@@ -92,10 +92,18 @@
 
 import { Tabs } from "expo-router";
 import { Home, Settings, Target, Wallet } from "lucide-react-native";
+import { useEffect } from "react";
 import { useT } from "../i18n";
+import { scheduleDailyReminders } from "../services/notifications";
+
 
 export default function TabLayout() {
   const { t } = useT();
+
+  useEffect(() => {
+    scheduleDailyReminders();
+  }, []);
+
   return (
     <Tabs
       screenOptions={{

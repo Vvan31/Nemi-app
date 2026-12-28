@@ -1,8 +1,10 @@
+import { COLORS } from "@/styles/common";
 import { FinStyles as styles } from "@/styles/finanzas";
 import { Plus, Trash2, TrendingUp, Wallet, X } from "lucide-react-native";
 import { useState } from "react";
 import {
   Alert,
+  ImageBackground,
   Modal,
   ScrollView,
   Text,
@@ -32,7 +34,7 @@ export default function FinanzasScreen() {
   const summary = getMonthlySummary();
   const totalSavings = getTotalSavingsBalance();
   const monthlyYield = getEstimatedMonthlyYield();
-  const { t, lang, setLang } = useT();
+  const { t } = useT();
 
   const [txModal, setTxModal] = useState<{
     open: boolean;
@@ -85,32 +87,87 @@ export default function FinanzasScreen() {
   });
 
   const monthPrefix = new Date().toISOString().slice(0, 7);
-  const monthTxs = transactions.filter((t) => t.date.startsWith(monthPrefix));
+  const monthTxs = transactions.filter((tx) => tx.date.startsWith(monthPrefix));
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.dateText}>{currentMonthName}</Text>
       <Text style={styles.header}>{t.finance}</Text>
 
-      {/* --- RESUMEN DEL MES --- */}
+      {/* --- BENTO HERO NEGRO: CUENTAS DE AHORRO / RENDIMIENTO --- */}
+      <View style={styles.heroDark}>
+        <ImageBackground
+          source={require("@/assets/images/heatbnw.jpg")}
+          resizeMode="cover"
+          style={styles.heatBg}
+        />
+        <View style={styles.heatScrim} />
+
+        <View style={styles.cardHeader}>
+          <View style={styles.rowCenter}>
+            <Wallet size={17} color={COLORS.white} />
+            <Text style={styles.heroTitle}>{t.accountsAndInvestments}</Text>
+          </View>
+          <View style={styles.yieldBadgeDark}>
+            <TrendingUp size={13} color={COLORS.heatYellow} />
+            <Text style={styles.yieldTextDark}>
+              +{fmt(monthlyYield)}
+              {t.perMonthShort}
+            </Text>
+          </View>
+        </View>
+
+        <Text style={styles.totalBigDark}>{fmt(totalSavings)} MXN</Text>
+
+        {accounts.length === 0 ? (
+          <Text style={styles.emptyTextDark}>{t.emptyAccountsFinance}</Text>
+        ) : (
+          accounts.map((a) => {
+            const base = a.capAmount
+              ? Math.min(a.balance, a.capAmount)
+              : a.balance;
+            const estMonth = (base * (a.annualRatePct / 100)) / 12;
+            return (
+              <View key={a.id} style={styles.accountRowDark}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.accountTitleDark}>{a.name}</Text>
+                  <Text style={styles.accountMetaDark}>
+                    {a.annualRatePct}% {t.annualPctLabel}
+                    {a.capAmount ? ` (${t.capLabel} ${fmt(a.capAmount)})` : ""}
+                  </Text>
+                </View>
+                <View style={{ alignItems: "flex-end" }}>
+                  <Text style={styles.accountTitleDark}>{fmt(a.balance)}</Text>
+                  <Text style={styles.accountYieldDark}>
+                    +{fmt(estMonth)}
+                    {t.perMonthShort}
+                  </Text>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </View>
+
+      {/* --- RESUMEN DEL MES (BENTO CLARO) --- */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{t.monthlySummary}</Text>
         <View style={styles.kpiGrid}>
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>{t.incomesLabel}</Text>
-            <Text style={[styles.kpiVal, { color: "#059669" }]}>
+            <Text style={[styles.kpiVal, { color: COLORS.success }]}>
               {fmt(summary.income)}
             </Text>
           </View>
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>{t.expensesLabel}</Text>
-            <Text style={[styles.kpiVal, { color: "#DC2626" }]}>
+            <Text style={[styles.kpiVal, { color: COLORS.danger }]}>
               {fmt(summary.expenses)}
             </Text>
           </View>
           <View style={styles.kpiBox}>
             <Text style={styles.kpiLabel}>{t.savedLabel}</Text>
-            <Text style={[styles.kpiVal, { color: "#2563EB" }]}>
+            <Text style={[styles.kpiVal, { color: COLORS.heatBlue }]}>
               {fmt(summary.savings)}
             </Text>
           </View>
@@ -122,80 +179,33 @@ export default function FinanzasScreen() {
 
         <View style={styles.actionRow}>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: "#FEE2E2" }]}
+            style={[styles.actionBtn, styles.actionBtnDark]}
             onPress={() => openModal("expense")}
           >
-            <Plus size={14} color="#B91C1C" />
-            <Text style={[styles.actionText, { color: "#B91C1C" }]}>
+            <Plus size={14} color={COLORS.white} />
+            <Text style={[styles.actionText, { color: COLORS.white }]}>
               {t.txExpense}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: "#D1FAE5" }]}
+            style={[styles.actionBtn, styles.actionBtnAccent]}
             onPress={() => openModal("income")}
           >
-            <Plus size={14} color="#047857" />
-            <Text style={[styles.actionText, { color: "#047857" }]}>
+            <Plus size={14} color={COLORS.black} />
+            <Text style={[styles.actionText, { color: COLORS.black }]}>
               {t.txIncome}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: "#DBEAFE" }]}
+            style={[styles.actionBtn, styles.actionBtnLight]}
             onPress={() => openModal("saving")}
           >
-            <Plus size={14} color="#1D4ED8" />
-            <Text style={[styles.actionText, { color: "#1D4ED8" }]}>
+            <Plus size={14} color={COLORS.text} />
+            <Text style={[styles.actionText, { color: COLORS.text }]}>
               {t.txSaving}
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
-
-      {/* --- CUENTAS DE AHORRO / RENDIMIENTO --- */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.rowCenter}>
-            <Wallet size={18} color="#3B82F6" />
-            <Text style={styles.sectionTitle}>{t.accountsAndInvestments}</Text>
-          </View>
-          <View style={styles.yieldBadge}>
-            <TrendingUp size={13} color="#059669" />
-            <Text style={styles.yieldText}>
-              +{fmt(monthlyYield)}
-              {t.perMonthShort}
-            </Text>
-          </View>
-        </View>
-        <Text style={styles.totalBig}>{fmt(totalSavings)} MXN</Text>
-
-        {accounts.length === 0 ? (
-          <Text style={styles.emptyText}>{t.emptyAccountsFinance}</Text>
-        ) : (
-          accounts.map((a) => {
-            const base = a.capAmount
-              ? Math.min(a.balance, a.capAmount)
-              : a.balance;
-            const estMonth = (base * (a.annualRatePct / 100)) / 12;
-            return (
-              <View key={a.id} style={styles.accountRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.txTitle}>{a.name}</Text>
-                  <Text style={styles.txMeta}>
-                    {a.annualRatePct}% {t.annualPctLabel}
-                    {a.capAmount ? ` (${t.capLabel} ${fmt(a.capAmount)})` : ""}
-                  </Text>
-                </View>
-                <View style={{ alignItems: "flex-end" }}>
-                  <Text style={styles.txTitle}>{fmt(a.balance)}</Text>
-                  <Text style={[styles.txMeta, { color: "#059669" }]}>
-                    +{fmt(estMonth)}
-                    {t.perMonthShort}
-                  </Text>
-                </View>
-              </View>
-            );
-          })
-        )}
       </View>
 
       {/* --- MOVIMIENTOS DEL MES --- */}
@@ -212,10 +222,10 @@ export default function FinanzasScreen() {
               t.generalCategory;
             const color =
               tx.type === "income"
-                ? "#059669"
+                ? COLORS.success
                 : tx.type === "saving"
-                  ? "#2563EB"
-                  : "#DC2626";
+                  ? COLORS.heatBlue
+                  : COLORS.danger;
             const sign = tx.type === "income" ? "+" : "-";
             return (
               <View key={tx.id} style={styles.txRow}>
@@ -231,7 +241,7 @@ export default function FinanzasScreen() {
                     {fmt(tx.amount)}
                   </Text>
                   <TouchableOpacity onPress={() => deleteTransaction(tx.id)}>
-                    <Trash2 size={16} color="#9CA3AF" />
+                    <Trash2 size={16} color={COLORS.textMuted} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -257,21 +267,21 @@ export default function FinanzasScreen() {
               <TouchableOpacity
                 onPress={() => setTxModal((m) => ({ ...m, open: false }))}
               >
-                <X size={20} color="#6B7280" />
+                <X size={20} color={COLORS.textMuted} />
               </TouchableOpacity>
             </View>
 
             <TextInput
               style={styles.input}
               placeholder={t.namePlaceholder}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={COLORS.placeholder}
               value={txModal.title}
               onChangeText={(title) => setTxModal((m) => ({ ...m, title }))}
             />
             <TextInput
               style={styles.input}
               placeholder={t.amountMxnPlaceholder}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={COLORS.placeholder}
               keyboardType="numeric"
               value={txModal.amount}
               onChangeText={(amount) => setTxModal((m) => ({ ...m, amount }))}

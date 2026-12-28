@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Nemi-app",
+    "name": "Nemi",
     "slug": "Nemi-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,15 +8,19 @@
     "scheme": "nemiapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.anonymous.Nemiapp",
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "Nemi needs access to your step count to track your daily goals and races.",
+        "NSHealthUpdateUsageDescription": "Nemi updates your health progress.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.developer.healthkit": true
+      }
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
+      "icon": "./assets/icon.png",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.health.READ_STEPS",
@@ -50,6 +54,14 @@
             "targetSdkVersion": 37,
             "minSdkVersion": 26
           }
+        }
+      ],
+      "@kingstinct/react-native-healthkit",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#FFB703"
         }
       ]
     ],
