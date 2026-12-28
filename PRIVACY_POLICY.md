@@ -3,7 +3,7 @@
 **Effective Date:** December 28, 2026  
 **Last Updated:** December 28, 2026  
 **Developer:** Viviana Osorio Nieto  
-**Contact:** [YOUR_EMAIL@EXAMPLE.COM]
+**Contact:** 54321vivi@gmail.com
 
 Nemi ("the App") is a personal goal-tracking, finance, and wellness application designed with a privacy-first, local-only architecture. This Privacy Policy explains what information the App accesses, how it is used, and your rights regarding your data.
 
