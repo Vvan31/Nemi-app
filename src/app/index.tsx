@@ -46,7 +46,7 @@ export default function HoyScreen() {
   } = useNemiStore();
 
   const syncSteps = async () => {
-    if (Platform.OS !== "web") return;
+    if (Platform.OS === "web") return;
     const ready = await ensureHealthConnectReady();
     if (!ready) return;
     const steps = await getTodaySteps();
