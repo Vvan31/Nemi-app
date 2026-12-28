@@ -20,7 +20,7 @@
       }
     },
     "android": {
-      "icon": "./assets/icon.png",
+      "icon": "./assets/images/icon.png",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.health.READ_STEPS",
@@ -60,7 +60,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/notification-icon.png",
+          "icon": "./assets/images/icon.png",
           "color": "#FFB703"
         }
       ]
