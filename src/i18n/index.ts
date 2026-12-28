@@ -134,6 +134,13 @@ export const translations = {
     notifEveningBody: (parts: string) => `Aún te falta: ${parts}.`,
     notifEveningJoiner: " y ",
     notifEveningAllDone: "¡Todo listo hoy! Cumpliste tus metas y pasos.",
+
+    financeTrendsTitle: "Trends Finanzas",
+    lastNMonths: (n: number) => (n === 1 ? "Este mes" : `Últimos ${n} meses`),
+    expensesByCategory: "Gastos por categoría",
+    noExpensesThisPeriod: "Sin gastos registrados en este periodo.",
+    periodTotals: "Totales del periodo",
+    monthShortLabel: (n: number) => `${n}M`,
   },
   en: {
     // Tabs
@@ -177,6 +184,8 @@ export const translations = {
     generalCategory: "General",
     registerTxTitle: (typeLabel: string) => `Add ${typeLabel}`,
     amountMxnPlaceholder: "Amount (MXN)",
+
+    
 
     // Config - General
     configTitle: "Settings",
@@ -248,6 +257,13 @@ export const translations = {
     txExpense: "Expense",
     txIncome: "Income",
     txSaving: "Saving",
+
+    financeTrendsTitle: "Finance Trends",
+    lastNMonths: (n: number) => (n === 1 ? "This month" : `Last ${n} months`),
+    expensesByCategory: "Expenses by category",
+    noExpensesThisPeriod: "No expenses recorded in this period.",
+    periodTotals: "Period totals",
+    monthShortLabel: (n: number) => `${n}M`,
 
     // Notification
     notifChannelName: "Daily reminders",

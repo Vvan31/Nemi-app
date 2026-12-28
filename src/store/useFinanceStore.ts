@@ -2,10 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {
-    FinanceCategory,
-    SavingsAccount,
-    Transaction,
-    TransactionType,
+  FinanceCategory,
+  SavingsAccount,
+  Transaction,
+  TransactionType,
 } from "../types/finance";
 import { getTodayKey } from "./useNemiStore";
 
@@ -105,20 +105,45 @@ export const useFinanceStore = create<FinanceState>()(
 
       // --- MOVIMIENTOS ---
       addTransaction: (tx) =>
-        set((state) => ({
-          transactions: [
-            {
-              ...tx,
-              id: makeId(),
-              date: tx.date || getTodayKey(),
-            },
-            ...state.transactions,
-          ],
-        })),
+        set((state) => {
+          const newTx: Transaction = {
+            ...tx,
+            id: Date.now().toString(),
+            date: new Date().toISOString().slice(0, 10),
+          };
+
+          const updatedAccounts =
+            tx.type === "saving" && tx.accountId
+              ? state.accounts.map((a) =>
+                  a.id === tx.accountId
+                    ? { ...a, balance: a.balance + tx.amount }
+                    : a,
+                )
+              : state.accounts;
+
+          return {
+            transactions: [newTx, ...state.transactions],
+            accounts: updatedAccounts,
+          };
+        }),
+
       deleteTransaction: (id) =>
-        set((state) => ({
-          transactions: state.transactions.filter((t) => t.id !== id),
-        })),
+        set((state) => {
+          const target = state.transactions.find((t) => t.id === id);
+          const updatedAccounts =
+            target && target.type === "saving" && target.accountId
+              ? state.accounts.map((a) =>
+                  a.id === target.accountId
+                    ? { ...a, balance: Math.max(0, a.balance - target.amount) }
+                    : a,
+                )
+              : state.accounts;
+
+          return {
+            transactions: state.transactions.filter((t) => t.id !== id),
+            accounts: updatedAccounts,
+          };
+        }),
 
       // --- CÁLCULOS ---
       getMonthlySummary: (monthPrefix) => {

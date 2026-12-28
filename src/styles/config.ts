@@ -176,4 +176,22 @@ export const configStyles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.textOnDark,
   },
+
+  datePickerBtn: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
+  backgroundColor: "#F6F6F8",
+  borderWidth: 1,
+  borderColor: "#ECEEF2",
+  borderRadius: 12,
+  paddingHorizontal: 14,
+  paddingVertical: 12,
+  marginBottom: 12,
+},
+datePickerText: {
+  fontSize: 15,
+  fontWeight: "600",
+  color: "#0B0B0D",
+},
 });

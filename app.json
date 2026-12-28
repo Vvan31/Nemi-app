@@ -63,7 +63,8 @@
           "icon": "./assets/images/icon.png",
           "color": "#FFB703"
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

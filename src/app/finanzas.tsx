@@ -1,6 +1,13 @@
 import { COLORS } from "@/styles/common";
 import { FinStyles as styles } from "@/styles/finanzas";
-import { Plus, Trash2, TrendingUp, Wallet, X } from "lucide-react-native";
+import {
+  BarChart3,
+  Plus,
+  Trash2,
+  TrendingUp,
+  Wallet,
+  X,
+} from "lucide-react-native";
 import { useState } from "react";
 import {
   Alert,
@@ -12,6 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FinanzasTrendsModal } from "../components/FinanzasTrendsModal";
 import { useT } from "../i18n";
 import { useFinanceStore } from "../store/useFinanceStore";
 import { TransactionType } from "../types/finance";
@@ -42,13 +50,16 @@ export default function FinanzasScreen() {
     title: string;
     amount: string;
     categoryId: string;
+    accountId: string;
   }>({
     open: false,
     type: "expense",
     title: "",
     amount: "",
     categoryId: "",
+    accountId: "",
   });
+  const [trendsOpen, setTrendsOpen] = useState(false);
 
   const openModal = (type: TransactionType) => {
     const activeCats = categories.filter((c) => c.type === type && c.active);
@@ -58,6 +69,7 @@ export default function FinanzasScreen() {
       title: "",
       amount: "",
       categoryId: activeCats[0]?.id || "",
+      accountId: type === "saving" ? accounts[0]?.id || "" : "",
     });
   };
 
@@ -77,6 +89,8 @@ export default function FinanzasScreen() {
       type: txModal.type,
       categoryId:
         txModal.categoryId || activeModalCats[0]?.id || "sin-categoria",
+      accountId:
+        txModal.type === "saving" ? txModal.accountId || undefined : undefined,
     });
     setTxModal((m) => ({ ...m, open: false }));
   };
@@ -92,7 +106,35 @@ export default function FinanzasScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.dateText}>{currentMonthName}</Text>
-      <Text style={styles.header}>{t.finance}</Text>
+
+      {/* --- HEADER + BOTÓN GRÁFICOS --- */}
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 4,
+        }}
+      >
+        <Text style={styles.header}>{t.finance}</Text>
+        <TouchableOpacity
+          onPress={() => setTrendsOpen(true)}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            backgroundColor: "#0B0B0D",
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 999,
+          }}
+        >
+          <BarChart3 size={15} color="#FFB703" />
+          <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>
+            Trends
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {/* --- BENTO HERO NEGRO: CUENTAS DE AHORRO / RENDIMIENTO --- */}
       <View style={styles.heroDark}>
@@ -220,6 +262,9 @@ export default function FinanzasScreen() {
             const catName =
               categories.find((c) => c.id === tx.categoryId)?.name ||
               t.generalCategory;
+            const accName = tx.accountId
+              ? accounts.find((a) => a.id === tx.accountId)?.name
+              : undefined;
             const color =
               tx.type === "income"
                 ? COLORS.success
@@ -232,7 +277,8 @@ export default function FinanzasScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.txTitle}>{tx.title}</Text>
                   <Text style={styles.txMeta}>
-                    {catName} · {tx.date}
+                    {catName}
+                    {accName ? ` → ${accName}` : ""} · {tx.date}
                   </Text>
                 </View>
                 <View style={styles.rowCenter}>
@@ -287,6 +333,36 @@ export default function FinanzasScreen() {
               onChangeText={(amount) => setTxModal((m) => ({ ...m, amount }))}
             />
 
+            {/* Selector de cuenta destino (solo para ahorro/inversión) */}
+            {txModal.type === "saving" && accounts.length > 0 && (
+              <>
+                <Text style={styles.label}>Cuenta destino</Text>
+                <View style={styles.catWrap}>
+                  {accounts.map((a) => {
+                    const active = txModal.accountId === a.id;
+                    return (
+                      <TouchableOpacity
+                        key={a.id}
+                        onPress={() =>
+                          setTxModal((m) => ({ ...m, accountId: a.id }))
+                        }
+                        style={[styles.catPill, active && styles.catPillActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.catText,
+                            active && styles.catTextActive,
+                          ]}
+                        >
+                          {a.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </>
+            )}
+
             <Text style={styles.label}>{t.category}</Text>
             <View style={styles.catWrap}>
               {activeModalCats.map((c) => {
@@ -315,6 +391,12 @@ export default function FinanzasScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* --- MODAL DE TRENDS / GRÁFICOS --- */}
+      <FinanzasTrendsModal
+        visible={trendsOpen}
+        onClose={() => setTrendsOpen(false)}
+      />
     </ScrollView>
   );
 }

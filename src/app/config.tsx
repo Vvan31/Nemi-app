@@ -1,4 +1,8 @@
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import {
+  Calendar,
   ChevronDown,
   ChevronUp,
   Pencil,
@@ -10,7 +14,9 @@ import { useState } from "react";
 import {
   Alert,
   ImageBackground,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   Switch,
   Text,
@@ -75,6 +81,55 @@ export default function ConfigScreen() {
     updateAccount,
     deleteAccount,
   } = useFinanceStore();
+
+  // Guarda la fecha como Date (o string YYYY-MM-DD)
+  const [targetDate, setTargetDate] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const onChangeDate = (event: DateTimePickerEvent, selected?: Date) => {
+    // En Android el diálogo se cierra solo al tocar Aceptar/Cancelar
+    if (Platform.OS === "android") {
+      setShowDatePicker(false);
+    }
+    if (event.type === "set" && selected) {
+      setTargetDate(selected);
+    }
+  };
+
+  const [activeDateField, setActiveDateField] = useState<
+    "startDate" | "endDate" | null
+  >(null);
+
+    const parseLocalDate = (dateStr?: string): Date => {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return new Date();
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    };
+
+    const formatLocalDate = (date: Date): string => {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    };
+
+    const handleDateChange = (
+      event: DateTimePickerEvent,
+      selectedDate?: Date,
+    ) => {
+      const field = activeDateField;
+      if (Platform.OS === "android") {
+        setActiveDateField(null);
+      }
+      if (event.type === "set" && selectedDate && field) {
+        const formatted = formatLocalDate(selectedDate);
+        setSubModal((m) => ({ ...m, [field]: formatted }));
+      }
+    };
+
+
+// Formato legible para guardar en el store (YYYY-MM-DD)
+const formattedDate = targetDate.toISOString().slice(0, 10);
 
   const [openHabitsSection, setOpenHabitsSection] = useState(true);
   const [openFinanceSection, setOpenFinanceSection] = useState(false);
@@ -666,15 +721,25 @@ export default function ConfigScreen() {
       </Modal>
 
       {/* --- MODAL SUBMETA --- */}
-      <Modal visible={subModal.open} transparent animationType="fade">
-        <View style={commonStyles.modalBackdrop}>
-          <View style={commonStyles.modalCard}>
+    <Modal visible={subModal.open} transparent animationType="fade">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={commonStyles.modalBackdrop}
+      >
+        <View style={[commonStyles.modalCard, { maxHeight: "90%" }]}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <View style={commonStyles.sectionHeader}>
               <Text style={commonStyles.sectionTitle}>
                 {subModal.subId ? t.editSubgoal : t.newSubgoal}
               </Text>
               <TouchableOpacity
-                onPress={() => setSubModal((m) => ({ ...m, open: false }))}
+                onPress={() => {
+                  setActiveDateField(null);
+                  setSubModal((m) => ({ ...m, open: false }));
+                }}
               >
                 <X size={20} color={THEME.textSecondary} />
               </TouchableOpacity>
@@ -737,10 +802,7 @@ export default function ConfigScreen() {
                         style={[styles.dayPill, active && styles.dayPillActive]}
                       >
                         <Text
-                          style={[
-                            styles.dayText,
-                            active && styles.dayTextActive,
-                          ]}
+                          style={[styles.dayText, active && styles.dayTextActive]}
                         >
                           {d.label}
                         </Text>
@@ -758,27 +820,83 @@ export default function ConfigScreen() {
               <Text style={styles.infoNote}>{t.yearlyInfoNote}</Text>
             )}
 
+            {/* --- Rango de fechas con selector nativo --- */}
             <Text style={commonStyles.label}>{t.dateRangeLabel}</Text>
             <View style={[commonStyles.row, { columnGap: 10 }]}>
-              <TextInput
-                style={[commonStyles.input, { flex: 1 }]}
-                placeholder={t.startDatePlaceholder}
-                placeholderTextColor={THEME.placeholder}
-                value={subModal.startDate}
-                onChangeText={(startDate) =>
-                  setSubModal((m) => ({ ...m, startDate }))
+              <TouchableOpacity
+                style={[
+                  commonStyles.input,
+                  {
+                    flex: 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    columnGap: 6,
+                  },
+                ]}
+                activeOpacity={0.8}
+                onPress={() =>
+                  setActiveDateField((prev) =>
+                    prev === "startDate" ? null : "startDate",
+                  )
                 }
-              />
-              <TextInput
-                style={[commonStyles.input, { flex: 1 }]}
-                placeholder={t.endDatePlaceholder}
-                placeholderTextColor={THEME.placeholder}
-                value={subModal.endDate}
-                onChangeText={(endDate) =>
-                  setSubModal((m) => ({ ...m, endDate }))
+              >
+                <Calendar size={15} color={THEME.textSecondary} />
+                <Text
+                  style={{
+                    color: subModal.startDate
+                      ? THEME.text
+                      : THEME.placeholder,
+                    fontSize: 14,
+                  }}
+                  numberOfLines={1}
+                >
+                  {subModal.startDate || t.startDatePlaceholder}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  commonStyles.input,
+                  {
+                    flex: 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    columnGap: 6,
+                  },
+                ]}
+                activeOpacity={0.8}
+                onPress={() =>
+                  setActiveDateField((prev) =>
+                    prev === "endDate" ? null : "endDate",
+                  )
                 }
-              />
+              >
+                <Calendar size={15} color={THEME.textSecondary} />
+                <Text
+                  style={{
+                    color: subModal.endDate ? THEME.text : THEME.placeholder,
+                    fontSize: 14,
+                  }}
+                  numberOfLines={1}
+                >
+                  {subModal.endDate || t.endDatePlaceholder}
+                </Text>
+              </TouchableOpacity>
             </View>
+
+            {activeDateField && (
+              <DateTimePicker
+                value={parseLocalDate(subModal[activeDateField])}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={handleDateChange}
+                minimumDate={
+                  activeDateField === "endDate" && subModal.startDate
+                    ? parseLocalDate(subModal.startDate)
+                    : undefined
+                }
+              />
+            )}
 
             <View style={styles.previewBox}>
               <Text style={styles.previewText}>
@@ -809,14 +927,16 @@ export default function ConfigScreen() {
                 } else {
                   addSubGoal(subModal.goalId, { ...payload, current: 0 });
                 }
+                setActiveDateField(null);
                 setSubModal((m) => ({ ...m, open: false }));
               }}
             >
               <Text style={commonStyles.primaryBtnText}>{t.saveSubgoal}</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAvoidingView>
+    </Modal>
 
       {/* --- MODAL CUENTA DE AHORRO --- */}
       <Modal visible={accModal.open} transparent animationType="fade">

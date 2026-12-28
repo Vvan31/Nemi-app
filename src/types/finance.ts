@@ -17,10 +17,10 @@ export interface SavingsAccount {
 
 export interface Transaction {
   id: string;
-  title: string; // ej. 'Café Starbucks'
-  amount: number; // monto en MXN
+  title: string;
+  amount: number;
   type: TransactionType;
   categoryId: string;
-  accountId?: string; // opcional si quieres ligar un ahorro a una cuenta
-  date: string; // 'YYYY-MM-DD'
+  accountId?: string; // <-- Cuenta de ahorro/inversión destino
+  date: string;
 }

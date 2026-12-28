@@ -1,6 +1,7 @@
+import { MetasTrendsModal } from "@/components/MetasTrendsModal";
 import { COLORS, metasStyles } from "@/styles/metas";
 import { useRouter } from "expo-router";
-import { ArrowRight, Minus, Plus, X } from "lucide-react-native";
+import { ArrowRight, BarChart3, Minus, Plus, X } from "lucide-react-native";
 import { useState } from "react";
 import {
   ImageBackground,
@@ -22,6 +23,8 @@ export default function MetasScreen() {
   const selectedGoal = goals.find((g) => g.id === selectedGoalId) || null;
   const selectedProgress = selectedGoal ? getGoalProgress(selectedGoal.id) : 0;
 
+  const [trendsOpen, setTrendsOpen] = useState(false);
+
   return (
     <ImageBackground
       source={require("@/assets/images/heat-bg.jpeg")}
@@ -36,17 +39,64 @@ export default function MetasScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View style={metasStyles.headerRow}>
-          <View>
-            <Text style={metasStyles.header}>Metas 8×8</Text>
-            <Text style={metasStyles.subtitle}>
-              Toca una meta para registrar avances.
-            </Text>
+          <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 4,
+                }}
+              >
+                <Text style={metasStyles.header}>Goals</Text>
+                <TouchableOpacity
+                  onPress={() => setTrendsOpen(true)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 6,
+                    backgroundColor: "#0B0B0D",
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    borderRadius: 999,
+                  }}
+                >
+                  <BarChart3 size={15} color="#FFB703" />
+                  <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>
+                    Trends
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+
+        {/* <View style={metasStyles.headerRow}>
+    
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <TouchableOpacity
+                onPress={() => setTrendsOpen(true)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 5,
+                  backgroundColor: "#FFFFFF",
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  borderRadius: 999,
+                }}
+              >
+                <BarChart3 size={14} color="#0B0B0D" />
+                <Text style={{ fontSize: 11, fontWeight: "800", color: "#0B0B0D" }}>
+                  Trends
+                </Text>
+              </TouchableOpacity>
+
+            <View style={metasStyles.badge}>
+              <Text style={metasStyles.badgeText}>{goals.length} / 8</Text>
+            </View>
           </View>
-          <View style={metasStyles.badge}>
-            <Text style={metasStyles.badgeText}>{goals.length} / 8</Text>
-          </View>
-        </View>
+         
+        </View> */}
+
+
 
         {/* Grid or Empty State */}
         {goals.length === 0 ? (
@@ -216,6 +266,10 @@ export default function MetasScreen() {
           </View>
         </View>
       </Modal>
+      <MetasTrendsModal
+        visible={trendsOpen}
+        onClose={() => setTrendsOpen(false)}
+      />
     </ImageBackground>
   );
 }

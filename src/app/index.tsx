@@ -224,7 +224,7 @@ export default function HoyScreen() {
               <Text style={styles.heroTitle}>{t.stepsTitle}</Text>
             </View>
 
-            {Platform.OS === "web" && (
+            {Platform.OS !== "web" && (
               <TouchableOpacity
                 style={styles.syncBtnDark}
                 onPress={syncSteps}
