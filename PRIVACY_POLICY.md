@@ -78,4 +78,4 @@ If we update Nemi in the future to add cloud features or change how data is hand
 If you have any questions about this Privacy Policy or your data, please contact:
 
 **Viviana Osorio Nieto**  
-Email: [YOUR_EMAIL@EXAMPLE.COM]
+Email: 54321vivi@gmail.com
