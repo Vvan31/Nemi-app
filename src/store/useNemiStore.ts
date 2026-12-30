@@ -122,7 +122,13 @@ interface NemiState {
     subGoalId: string,
     amount?: number,
   ) => void;
+  dailyLogs: Record<string, string[]>;
   toggleSubGoalForToday: (goalId: string, subGoalId: string) => void;
+  toggleSubGoalOnDate: (
+    goalId: string,
+    subGoalId: string,
+    dateKey: string,
+  ) => void;
 
   getGoalProgress: (goalId: string) => number;
 }
@@ -130,6 +136,8 @@ interface NemiState {
 export const useNemiStore = create<NemiState>()(
   persist(
     (set, get) => ({
+      goals: [],
+      dailyLogs: {},
       stepsToday: 0,
       stepsTarget: 6000,
       addSteps: (amount) =>
@@ -138,7 +146,7 @@ export const useNemiStore = create<NemiState>()(
         })),
       setStepsTarget: (target) => set({ stepsTarget: Math.max(0, target) }),
       setStepsToday: (steps) => set({ stepsToday: Math.max(0, steps) }),
-      goals: [],
+
       addGoal: (title, color, icon = "target") =>
         set((state) => ({
           goals: [
@@ -226,6 +234,90 @@ export const useNemiStore = create<NemiState>()(
                 },
           ),
         })),
+
+      toggleSubGoalOnDate: (goalId, subGoalId, dateKey) => {
+        if (!dateKey) return;
+        set((state) => {
+          const isMonthKey = dateKey.length === 7; // ej. "2026-12"
+          const targetDayKey = isMonthKey ? `${dateKey}-01` : dateKey;
+          // 1. Actualizar dailyLogs
+          const prevLogs = { ...(state.dailyLogs || {}) };
+          const prevList = prevLogs[targetDayKey] || [];
+          const existsInLog = isMonthKey
+            ? Object.keys(prevLogs).some(
+                (k) =>
+                  k.startsWith(dateKey) && prevLogs[k]?.includes(subGoalId),
+              )
+            : prevList.includes(subGoalId);
+
+          if (isMonthKey) {
+            if (existsInLog) {
+              Object.keys(prevLogs).forEach((k) => {
+                if (k.startsWith(dateKey)) {
+                  prevLogs[k] = prevLogs[k].filter((id) => id !== subGoalId);
+                }
+              });
+            } else {
+              prevLogs[targetDayKey] = [...prevList, subGoalId];
+            }
+          } else {
+            prevLogs[targetDayKey] = existsInLog
+              ? prevList.filter((id) => id !== subGoalId)
+              : [...prevList, subGoalId];
+          }
+
+          // 2. Actualizar completedDates y current en la submeta
+          const nextGoals = state.goals.map((g) => {
+            if (g.id !== goalId) return g;
+            return {
+              ...g,
+              subGoals: g.subGoals.map((s) => {
+                if (s.id !== subGoalId) return s;
+                const dates = s.completedDates || [];
+
+                if (isMonthKey || s.frequency === "monthly") {
+                  const prefix = dateKey.slice(0, 7);
+                  const doneThisMonth = dates.some((d) => d.startsWith(prefix));
+                  if (doneThisMonth) {
+                    return {
+                      ...s,
+                      completedDates: dates.filter(
+                        (d) => !d.startsWith(prefix),
+                      ),
+                      current: Math.max(0, s.current - 1),
+                    };
+                  }
+                  return {
+                    ...s,
+                    completedDates: [...dates, targetDayKey],
+                    current: Math.min(s.target, s.current + 1),
+                  };
+                }
+
+                // Diario o semanal
+                const isDone = dates.includes(targetDayKey);
+                if (isDone) {
+                  return {
+                    ...s,
+                    completedDates: dates.filter((d) => d !== targetDayKey),
+                    current: Math.max(0, s.current - 1),
+                  };
+                }
+                return {
+                  ...s,
+                  completedDates: [...dates, targetDayKey],
+                  current: Math.min(s.target, s.current + 1),
+                };
+              }),
+            };
+          });
+
+          return {
+            dailyLogs: prevLogs,
+            goals: nextGoals,
+          };
+        });
+      },
 
       toggleSubGoalForToday: (goalId, subGoalId) => {
         const today = getTodayKey();

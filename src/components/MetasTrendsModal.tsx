@@ -1,12 +1,12 @@
 import { Footprints, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { useT } from "../i18n";
 import { useNemiStore } from "../store/useNemiStore";
@@ -26,6 +26,36 @@ const toDateKey = (d: Date) => {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 };
+const DAY_SHORT_ES = ["D", "L", "M", "X", "J", "V", "S"];
+const DAY_SHORT_EN = ["S", "M", "T", "W", "T", "F", "S"];
+const MONTH_SHORT_ES = [
+  "Ene",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dic",
+];
+const MONTH_SHORT_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 interface Props {
   visible: boolean;
@@ -44,6 +74,11 @@ export function MetasTrendsModal({ visible, onClose }: Props) {
   const isEn = lang === "en";
 
   const [stepsMode, setStepsMode] = useState<StepsMode>("daily");
+
+  const toggleSubGoalOnDate = store.toggleSubGoalOnDate;
+  const currentYear = new Date().getFullYear();
+  const todayKey = toDateKey(new Date());
+  const currentMonthKey = todayKey.slice(0, 7); // "YYYY-MM"
 
   const labels = {
     title:
@@ -108,64 +143,119 @@ export function MetasTrendsModal({ visible, onClose }: Props) {
 
   // --- Un GitHub Grid independiente por cada meta (últimos 84 días = 12 semanas) ---
   const gridsByGoal = useMemo(() => {
-    return goals.map((goal) => {
-      const subGoals: any[] = goal.subGoals || [];
-      const subGoalIds = new Set(subGoals.map((s) => s.id));
-      const days: GridDay[] = [];
-      let scheduledCount = 0;
-      let doneCount = 0;
+    const dayLabelsRef = isEn ? DAY_SHORT_EN : DAY_SHORT_ES;
+    const monthLabelsRef = isEn ? MONTH_SHORT_EN : MONTH_SHORT_ES;
 
-      for (let i = 83; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const dateKey = toDateKey(d);
-        const dow = d.getDay();
+    return goals
+      .map((goal) => {
+        const subGoals: any[] = (goal.subGoals || []).filter(
+          (sg: any) =>
+            sg.frequency === "daily" ||
+            sg.frequency === "weekly" ||
+            sg.frequency === "monthly",
+        );
 
-        const scheduledForDay = subGoals.filter((s: any) => {
-          if (s.startDate && dateKey < s.startDate) return false;
-          if (s.endDate && dateKey > s.endDate) return false;
-          if (s.frequency === "daily") return true;
-          if (s.frequency === "weekly" && Array.isArray(s.daysOfWeek)) {
-            return s.daysOfWeek.includes(dow);
+        const subGrids = subGoals.map((sg: any) => {
+          const freq: "daily" | "weekly" | "monthly" = sg.frequency;
+          let doneCount = 0;
+          let scheduledCount = 0;
+
+          if (freq === "monthly") {
+            const months: GridDay[] = monthLabelsRef.map((label, mIdx) => {
+              const mKey = `${currentYear}-${String(mIdx + 1).padStart(2, "0")}`;
+              // const done = (dailyLogs[mKey] || []).includes(sg.id);
+              const done =
+                Object.keys(dailyLogs).some(
+                  (k) => k.startsWith(mKey) && dailyLogs[k]?.includes(sg.id),
+                ) ||
+                (sg.completedDates || []).some((d: string) =>
+                  d.startsWith(mKey),
+                );
+              scheduledCount += 1;
+              if (done) doneCount += 1;
+              return {
+                date: mKey,
+                label,
+                scheduled: true,
+                done,
+                isToday: mKey === currentMonthKey,
+              };
+            });
+
+            return {
+              subGoal: sg,
+              mode: "monthly" as const,
+              months,
+              rowLabels: [] as string[],
+              columns: [] as (GridDay | null)[][],
+              doneCount,
+              scheduledCount,
+            };
           }
-          return false;
+
+          // daily o weekly
+          const rowDays: number[] =
+            freq === "weekly" &&
+            Array.isArray(sg.daysOfWeek) &&
+            sg.daysOfWeek.length > 0
+              ? [...sg.daysOfWeek].sort((a, b) => a - b)
+              : [0, 1, 2, 3, 4, 5, 6];
+
+          const rowLabels = rowDays.map((d) => dayLabelsRef[d]);
+          const start = new Date(currentYear, 0, 1);
+          const end = new Date(currentYear, 11, 31);
+          const cursor = new Date(start);
+          cursor.setDate(cursor.getDate() - cursor.getDay()); // alinear al domingo
+
+          const columns: (GridDay | null)[][] = [];
+
+          while (cursor <= end) {
+            const weekCol: (GridDay | null)[] = [];
+
+            for (const dow of rowDays) {
+              const cellDate = new Date(cursor);
+              cellDate.setDate(cursor.getDate() + dow);
+
+              if (cellDate.getFullYear() !== currentYear) {
+                weekCol.push(null);
+              } else {
+                const dateKey = toDateKey(cellDate);
+                const inRange =
+                  (!sg.startDate || dateKey >= sg.startDate) &&
+                  (!sg.endDate || dateKey <= sg.endDate);
+                const done = (dailyLogs[dateKey] || []).includes(sg.id);
+
+                if (inRange) scheduledCount += 1;
+                if (done) doneCount += 1;
+
+                weekCol.push({
+                  date: dateKey,
+                  scheduled: inRange,
+                  done,
+                  isToday: dateKey === todayKey,
+                });
+              }
+            }
+
+            columns.push(weekCol);
+            cursor.setDate(cursor.getDate() + 7);
+          }
+
+          return {
+            subGoal: sg,
+            mode: freq,
+            months: [] as GridDay[],
+            rowLabels,
+            columns,
+            doneCount,
+            scheduledCount,
+          };
         });
 
-        const scheduled = scheduledForDay.length > 0;
-        const completedForGoal = (dailyLogs[dateKey] || []).filter((id) =>
-          subGoalIds.has(id),
-        ).length;
-        const done = completedForGoal > 0;
-
-        if (scheduled) scheduledCount += 1;
-        if (done) doneCount += 1;
-
-        let level: 0 | 1 | 2 | 3 | 4 = 0;
-        if (done) {
-          const ratio =
-            scheduledForDay.length > 0
-              ? completedForGoal / scheduledForDay.length
-              : 1;
-          if (ratio >= 0.9) level = 4;
-          else if (ratio >= 0.6) level = 3;
-          else if (ratio >= 0.3) level = 2;
-          else level = 1;
-        }
-
-        days.push({ date: dateKey, scheduled, done, level });
-      }
-
-      const pct = getGoalProgress ? getGoalProgress(goal.id) : 0;
-
-      return {
-        goal,
-        days,
-        scheduledCount,
-        doneCount,
-        pct,
-      };
-    });
-  }, [goals, dailyLogs, getGoalProgress]);
+        return { goal, subGrids };
+      })
+      .filter((entry) => entry.subGrids.length > 0);
+  }, [goals, dailyLogs, isEn, currentYear, todayKey, currentMonthKey]);
 
   return (
     <Modal visible={visible} transparent animationType="slide">
@@ -265,15 +355,63 @@ export function MetasTrendsModal({ visible, onClose }: Props) {
             {/* --- UN GITHUB GRID POR CADA META --- */}
             {gridsByGoal.length > 0 && (
               <>
-                <Text style={s.sectionLabel}>{labels.sectionGrids}</Text>
-                {gridsByGoal.map(({ goal, days, doneCount, scheduledCount, pct }) => (
-                  <GitHubGrid
-                    key={goal.id}
-                    title={goal.title}
-                    subtitle={labels.consistencySub(doneCount, scheduledCount, pct)}
-                    days={days}
-                    accentColor={goal.color || "#22C55E"}
-                  />
+                <Text style={s.sectionLabel}>
+                  {isEn ? "Consistency by sub-goal" : "Constancia por submeta"}
+                </Text>
+
+                {gridsByGoal.map(({ goal, subGrids }) => (
+                  <View key={goal.id} style={{ gap: 10 }}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#0B0B0D",
+                        marginTop: 4,
+                      }}
+                    >
+                      {goal.title}
+                    </Text>
+
+                    {subGrids.map(
+                      ({
+                        subGoal,
+                        mode,
+                        rowLabels,
+                        columns,
+                        months,
+                        doneCount,
+                        scheduledCount,
+                      }) => {
+                        const pct =
+                          scheduledCount > 0
+                            ? Math.round((doneCount / scheduledCount) * 100)
+                            : 0;
+                        return (
+                          <GitHubGrid
+                            key={subGoal.id}
+                            title={subGoal.title}
+                            subtitle={
+                              mode === "monthly"
+                                ? `${doneCount}/12 ${isEn ? "months" : "meses"} · ${pct}%`
+                                : `${doneCount}/${scheduledCount} ${isEn ? "days" : "días"} · ${pct}%`
+                            }
+                            mode={mode}
+                            rowLabels={rowLabels}
+                            columns={columns}
+                            months={months}
+                            accentColor={goal.color || "#FFB703"}
+                            onToggleDate={(dateKey) =>
+                              toggleSubGoalOnDate?.(
+                                goal.id,
+                                subGoal.id,
+                                dateKey,
+                              )
+                            }
+                          />
+                        );
+                      },
+                    )}
+                  </View>
                 ))}
               </>
             )}

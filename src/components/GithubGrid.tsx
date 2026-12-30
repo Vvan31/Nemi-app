@@ -1,134 +1,217 @@
-import { StyleSheet, Text, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export interface GridDay {
-  date: string; // "YYYY-MM-DD"
-  level: 0 | 1 | 2 | 3 | 4; // 0 = vacío/no tocaba, 1-4 = intensidad
-  scheduled: boolean; // si ese día debía cumplirse algún hábito/meta
+  date: string; // "YYYY-MM-DD" o "YYYY-MM" para mensual
+  label?: string; // ej. "Ene", "Feb" para mensual
+  scheduled: boolean; // si ese día/mes tocaba
   done: boolean;
+  isToday?: boolean;
 }
-
-
 
 interface GitHubGridProps {
   title: string;
   subtitle?: string;
-  days: GridDay[]; // ideally multiples of 7 (e.g. 84 days = 12 weeks)
+  mode: "daily" | "weekly" | "monthly";
+  /** Para weekly: etiquetas de las filas (ej. ["L", "M", "V"]) */
+  rowLabels?: string[];
+  /** Para daily / weekly: columnas por semana; cada columna tiene las celdas de esa semana */
+  columns?: (GridDay | null)[][];
+  /** Para monthly: exactamente 12 elementos */
+  months?: GridDay[];
   accentColor?: string;
+  onToggleDate: (dateKey: string) => void;
 }
 
 export function GitHubGrid({
   title,
   subtitle,
-  days,
-  accentColor = "#22C55E",
+  mode,
+  rowLabels = [],
+  columns = [],
+  months = [],
+  accentColor = "#FFB703",
+  onToggleDate,
 }: GitHubGridProps) {
-  // Agrupar en columnas de 7 días (semanas)
-  const weeks: GridDay[][] = [];
-  for (let i = 0; i < days.length; i += 7) {
-    weeks.push(days.slice(i, i + 7));
-  }
-
   const getCellColor = (d: GridDay) => {
+    if (d.done) return accentColor;
     if (!d.scheduled) return "#F3F4F6"; // no tocaba
-    if (!d.done) return "#FEE2E2"; // tocaba y se falló (rojo suave)
-    if (d.level === 1) return "#BBF7D0";
-    if (d.level === 2) return "#86EFAC";
-    if (d.level === 3) return "#4ADE80";
-    return accentColor; // nivel máximo
+    if (!d.done) return "#EEF2F6"; // tocaba y no está hecho
+    return accentColor; // cumplido
   };
 
   return (
     <View style={gridStyles.card}>
       <View style={gridStyles.header}>
-        <Text style={gridStyles.title}>{title}</Text>
+        <Text style={gridStyles.title} numberOfLines={1}>
+          {title}
+        </Text>
         {subtitle ? <Text style={gridStyles.subtitle}>{subtitle}</Text> : null}
       </View>
 
-      <View style={gridStyles.gridRow}>
-        {weeks.map((week, wIdx) => (
-          <View key={wIdx} style={gridStyles.weekCol}>
-            {week.map((day) => (
-              <View
-                key={day.date}
+      {mode === "monthly" ? (
+        <View style={gridStyles.monthlyGrid}>
+          {months.map((m) => (
+            <TouchableOpacity
+              key={m.date}
+              activeOpacity={0.7}
+              onPress={() => onToggleDate(m.date)}
+              style={[
+                gridStyles.monthCell,
+                {
+                  backgroundColor: getCellColor(m),
+                  borderColor: m.isToday ? "#0B0B0D" : "transparent",
+                  borderWidth: m.isToday ? 1.5 : 0,
+                },
+              ]}
+            >
+              <Text
                 style={[
-                  gridStyles.cell,
-                  { backgroundColor: getCellColor(day) },
+                  gridStyles.monthText,
+                  { color: m.done ? "#0B0B0D" : "#6B7280" },
                 ]}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
+              >
+                {m.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : (
+        <View style={gridStyles.gridWrapper}>
+          {rowLabels.length > 0 && (
+            <View style={gridStyles.dayLabelsCol}>
+              {rowLabels.map((lbl, idx) => (
+                <Text key={idx} style={gridStyles.dayLabel}>
+                  {lbl}
+                </Text>
+              ))}
+            </View>
+          )}
 
-      {/* Leyenda */}
-      <View style={gridStyles.legendRow}>
-        <View style={gridStyles.legendItem}>
-          <View style={[gridStyles.legendDot, { backgroundColor: "#F3F4F6" }]} />
-          <Text style={gridStyles.legendText}>Descanso</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={gridStyles.gridRow}
+          >
+            {columns.map((week, wIdx) => (
+              <View key={wIdx} style={gridStyles.weekCol}>
+                {week.map((day, rIdx) => {
+                  if (!day) {
+                    return (
+                      <View
+                        key={`empty-${wIdx}-${rIdx}`}
+                        style={gridStyles.emptyCell}
+                      />
+                    );
+                  }
+                  return (
+                    <TouchableOpacity
+                      key={day.date}
+                      activeOpacity={0.65}
+                      hitSlop={{ top: 3, bottom: 3, left: 3, right: 3 }}
+                      onPress={() => onToggleDate(day.date)}
+                      style={[
+                        gridStyles.cell,
+                        {
+                          backgroundColor: getCellColor(day),
+                          borderColor: day.isToday ? "#0B0B0D" : "transparent",
+                          borderWidth: day.isToday ? 1.5 : 0,
+                        },
+                      ]}
+                    />
+                  );
+                })}
+              </View>
+            ))}
+          </ScrollView>
         </View>
-        <View style={gridStyles.legendItem}>
-          <View style={[gridStyles.legendDot, { backgroundColor: "#FEE2E2" }]} />
-          <Text style={gridStyles.legendText}>Pendiente</Text>
-        </View>
-        <View style={gridStyles.legendItem}>
-          <View
-            style={[gridStyles.legendDot, { backgroundColor: accentColor }]}
-          />
-          <Text style={gridStyles.legendText}>Cumplido</Text>
-        </View>
-      </View>
+      )}
     </View>
   );
 }
 
+const CELL = 13;
+const GAP = 3;
+
 const gridStyles = StyleSheet.create({
   card: {
-    backgroundColor: "#F6F6F8",
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#ECEEF2",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    gap: 8,
   },
-  title: { fontSize: 14, fontWeight: "700", color: "#0B0B0D" },
-  subtitle: { fontSize: 12, fontWeight: "600", color: "#6B7280" },
+  title: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#0B0B0D",
+    flex: 1,
+  },
+  subtitle: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#6B7280",
+  },
+  gridWrapper: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  dayLabelsCol: {
+    marginRight: 6,
+    gap: GAP,
+  },
+  dayLabel: {
+    height: CELL,
+    lineHeight: CELL,
+    fontSize: 9,
+    fontWeight: "600",
+    color: "#9CA3AF",
+    width: 12,
+    textAlign: "center",
+  },
   gridRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 4,
+    gap: GAP,
+    paddingRight: 6,
   },
   weekCol: {
-    flex: 1,
-    gap: 4,
+    flexDirection: "column",
+    gap: GAP,
   },
   cell: {
-    aspectRatio: 1,
-    borderRadius: 4,
-  },
-  legendRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 12,
-    marginTop: 10,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  legendDot: {
-    width: 10,
-    height: 10,
+    width: CELL,
+    height: CELL,
     borderRadius: 3,
   },
-  legendText: {
-    fontSize: 10,
-    color: "#6B7280",
-    fontWeight: "600",
+  emptyCell: {
+    width: CELL,
+    height: CELL,
+    backgroundColor: "transparent",
+  },
+  monthlyGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  monthCell: {
+    width: "23%",
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  monthText: {
+    fontSize: 11,
+    fontWeight: "700",
   },
 });

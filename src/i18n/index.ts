@@ -8,7 +8,7 @@ export const translations = {
   es: {
     // Tabs
     tabToday: "Hoy",
-    tabGoals: "Metas 8×8",
+    tabGoals: "Metas",
     tabFinance: "Finanzas",
     tabConfig: "Config",
 
@@ -97,7 +97,10 @@ export const translations = {
     endDatePlaceholder: "Fin",
     autoTargetPreview: "Meta auto-calculada:",
     saveSubgoal: "Guardar submeta",
-
+    subgoalstext: "submeta",
+    emptycreatenewgoal:
+      "Esta meta aún no tiene submetas. Agrégalas en la pestaña Config.",
+    yourgoals: "Tus metas",
     // Config - Finanzas
     accounts: "Cuentas de ahorro",
     account: "Cuenta",
@@ -120,8 +123,7 @@ export const translations = {
     txIncome: "Ingreso",
     txSaving: "Ahorro",
 
-
-    //Notification 
+    //Notification
     notifChannelName: "Recordatorios diarios",
     notifMorningTitle: "Buenos días · Nemi",
     notifMorningPending: (count: number) =>
@@ -145,7 +147,7 @@ export const translations = {
   en: {
     // Tabs
     tabToday: "Today",
-    tabGoals: "8×8 Goals",
+    tabGoals: "Goals",
     tabFinance: "Finance",
     tabConfig: "Settings",
 
@@ -184,8 +186,6 @@ export const translations = {
     generalCategory: "General",
     registerTxTitle: (typeLabel: string) => `Add ${typeLabel}`,
     amountMxnPlaceholder: "Amount (MXN)",
-
-    
 
     // Config - General
     configTitle: "Settings",
@@ -236,6 +236,9 @@ export const translations = {
     endDatePlaceholder: "End",
     autoTargetPreview: "Auto-calculated target:",
     saveSubgoal: "Save subgoal",
+    subgoalstext: "subgoals",
+    emptycreatenewgoal: "This goal is empty. Create a subgoal in Config.",
+    yourgoals: "Your goals",
 
     // Config - Finance
     accounts: "Savings accounts",
