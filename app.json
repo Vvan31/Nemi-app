@@ -2,13 +2,13 @@
   "expo": {
     "name": "Nemi",
     "slug": "Nemi-app",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/icon.jpeg",
     "scheme": "nemiapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": "./assets/images/icon.jpeg",
       "bundleIdentifier": "com.anonymous.Nemiapp",
       "infoPlist": {
         "NSHealthShareUsageDescription": "Nemi needs access to your step count to track your daily goals and races.",
@@ -20,7 +20,7 @@
       }
     },
     "android": {
-      "icon": "./assets/images/icon.png",
+      "icon": "./assets/images/icon.jpeg",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.health.READ_STEPS",
@@ -33,15 +33,15 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.jpeg"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "backgroundColor": "#0B0B0D",
+          // "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
@@ -60,7 +60,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/icon.png",
+          "icon": "./assets/images/icon.jpeg",
           "color": "#FFB703"
         }
       ],

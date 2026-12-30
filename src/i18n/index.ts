@@ -15,8 +15,8 @@ export const translations = {
     // Hoy
     todayGreeting: "Hola, hoy toca",
     stepsTitle: "Pasos del día",
-    stepsReward: "¡Meta cumplida! Café desbloqueado para mañana.",
-    stepsRemaining: (n: string) => `Te faltan ${n} pasos para tu premio.`,
+    stepsReward: "¡Meta cumplida!.",
+    stepsRemaining: (n: string) => `Te faltan ${n} pasos.`,
     forToday: "Para hoy",
     monthlyPending: "Pendientes del mes",
     yearlyPending: "Pendientes del año",
@@ -24,11 +24,11 @@ export const translations = {
     emptyMonthly: "No tienes submetas mensuales configuradas.",
     emptyYearly: "No tienes submetas anuales configuradas.",
     goConfig: "Configurar en Config",
-    yourGoals: "Tus metas 8×8",
+    yourGoals: "Tus metas",
     seeAll: "Ver todas",
     quickExpense: "Gasto rápido",
     saveExpense: "Guardar gasto",
-    namePlaceholder: "Nombre (ej. Café Starbucks)",
+    namePlaceholder: "Nombre (ej. Café)",
     amountPlaceholder: "Monto",
     category: "Categoría",
 
@@ -40,8 +40,7 @@ export const translations = {
     freeLabel: "Libre",
     accountsAndInvestments: "Cuentas e inversiones",
     perMonthShort: "/mes",
-    emptyAccountsFinance:
-      "Agrega tus cuentas (Nu, Cetes, GBM) en la pestaña Config.",
+    emptyAccountsFinance: "Agrega tus cuentas de ahorro en la pestaña Config.",
     monthlyTxsTitle: (count: number) => `Movimientos del mes (${count})`,
     noTxsThisMonth: "Sin registros este mes.",
     generalCategory: "General",
@@ -63,7 +62,7 @@ export const translations = {
     stepsSavedMsg: (n: string) => `Meta diaria de pasos: ${n}`,
 
     // Config - Metas y Submetas
-    goals8x8Title: (count: number) => `Metas 8×8 (${count}/8)`,
+    goals8x8Title: (count: number) => `Metas (${count})`,
     newGoal: "Meta",
     createGoal: "Crea tu primera meta primaria (ej. Ser saludable).",
     hideSubgoals: "Ocultar submetas",
@@ -104,8 +103,7 @@ export const translations = {
     // Config - Finanzas
     accounts: "Cuentas de ahorro",
     account: "Cuenta",
-    emptyAccounts:
-      "Agrega tus cuentas (ej. Nu 15% con tope de $25,000 o CETES).",
+    emptyAccounts: "Agrega tus cuentas de ahorro.",
     annualPctLabel: "anual",
     capLabel: "tope",
     editaccount: "Editar cuenta",
@@ -154,8 +152,8 @@ export const translations = {
     // Today
     todayGreeting: "Hello, today's plan",
     stepsTitle: "Daily steps",
-    stepsReward: "Goal reached! Coffee unlocked for tomorrow.",
-    stepsRemaining: (n: string) => `${n} steps left for your reward.`,
+    stepsReward: "Goal reached!",
+    stepsRemaining: (n: string) => `${n} steps left.`,
     forToday: "For today",
     monthlyPending: "Monthly pending",
     yearlyPending: "Yearly pending",
@@ -163,11 +161,11 @@ export const translations = {
     emptyMonthly: "No monthly subgoals configured.",
     emptyYearly: "No yearly subgoals configured.",
     goConfig: "Set up in Settings",
-    yourGoals: "Your 8×8 goals",
+    yourGoals: "Your goals",
     seeAll: "See all",
     quickExpense: "Quick expense",
     saveExpense: "Save expense",
-    namePlaceholder: "Name (e.g. Starbucks Coffee)",
+    namePlaceholder: "Name (e.g. Coffee)",
     amountPlaceholder: "Amount",
     category: "Category",
 
@@ -179,8 +177,7 @@ export const translations = {
     freeLabel: "Available",
     accountsAndInvestments: "Accounts & investments",
     perMonthShort: "/mo",
-    emptyAccountsFinance:
-      "Add your accounts (Nu, Cetes, GBM) in the Settings tab.",
+    emptyAccountsFinance: "Add your savings accounts in the Settings tab.",
     monthlyTxsTitle: (count: number) => `Monthly transactions (${count})`,
     noTxsThisMonth: "No records this month.",
     generalCategory: "General",
@@ -202,7 +199,7 @@ export const translations = {
     stepsSavedMsg: (n: string) => `Daily steps goal: ${n}`,
 
     // Config - Goals & Subgoals
-    goals8x8Title: (count: number) => `8×8 Goals (${count}/8)`,
+    goals8x8Title: (count: number) => `Goals (${count})`,
     newGoal: "Goal",
     createGoal: "Create your first primary goal (e.g. Be healthy).",
     hideSubgoals: "Hide subgoals",
@@ -243,12 +240,12 @@ export const translations = {
     // Config - Finance
     accounts: "Savings accounts",
     account: "Account",
-    emptyAccounts: "Add your accounts (e.g. Nu 15% up to $25,000 or CETES).",
+    emptyAccounts: "Add your savings accounts.",
     annualPctLabel: "annual",
     capLabel: "cap",
     editaccount: "Edit account",
     newAccount: "New savings account",
-    accountNamePlaceholder: "Name (e.g. Nu, CETES, GBM)",
+    accountNamePlaceholder: "Name",
     balancePlaceholder: "Current balance",
     annualRatePlaceholder: "Annual rate % (e.g. 15)",
     capPlaceholder: "Optional cap (e.g. 25000)",

@@ -40,7 +40,6 @@ import { exportLocalBackup, importLocalBackup } from "@/services/backupService";
 import { COLORS as THEME, commonStyles } from "../styles/common";
 import { configStyles as styles } from "../styles/config";
 
-
 const GOAL_COLORS = [
   "#0A0A0D", // negro carbón (minimalista)
   "#F59E0B", // ámbar calor
@@ -104,75 +103,74 @@ export default function ConfigScreen() {
     "startDate" | "endDate" | null
   >(null);
 
-    const parseLocalDate = (dateStr?: string): Date => {
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return new Date();
-      const [y, m, d] = dateStr.split("-").map(Number);
-      return new Date(y, m - 1, d);
-    };
+  const parseLocalDate = (dateStr?: string): Date => {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return new Date();
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
 
-    const formatLocalDate = (date: Date): string => {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    };
+  const formatLocalDate = (date: Date): string => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
 
-    const handleDateChange = (
-      event: DateTimePickerEvent,
-      selectedDate?: Date,
-    ) => {
-      const field = activeDateField;
-      if (Platform.OS === "android") {
-        setActiveDateField(null);
+  const handleDateChange = (
+    event: DateTimePickerEvent,
+    selectedDate?: Date,
+  ) => {
+    const field = activeDateField;
+    if (Platform.OS === "android") {
+      setActiveDateField(null);
+    }
+    if (event.type === "set" && selectedDate && field) {
+      const formatted = formatLocalDate(selectedDate);
+      setSubModal((m) => ({ ...m, [field]: formatted }));
+    }
+  };
+
+  // Export import information
+  const handleExport = async () => {
+    try {
+      const res = await exportLocalBackup();
+      if (!res.ok && res.message) {
+        Alert.alert("No se pudo exportar", res.message);
       }
-      if (event.type === "set" && selectedDate && field) {
-        const formatted = formatLocalDate(selectedDate);
-        setSubModal((m) => ({ ...m, [field]: formatted }));
-      }
-    };
+    } catch {
+      Alert.alert("Error", "Ocurrió un problema al generar el archivo.");
+    }
+  };
 
-    // Export import information
-    const handleExport = async () => {
-      try {
-        const res = await exportLocalBackup();
-        if (!res.ok && res.message) {
-          Alert.alert("No se pudo exportar", res.message);
-        }
-      } catch {
-        Alert.alert("Error", "Ocurrió un problema al generar el archivo.");
-      }
-    };
+  const handleImport = () => {
+    Alert.alert(
+      "Importar respaldo",
+      "Esto reemplazará tus metas y finanzas actuales con los datos del archivo .json. ¿Continuar?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Importar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const res = await importLocalBackup();
+              if (res.cancelled) return;
+              if (res.ok) {
+                Alert.alert("Listo", res.message || "Datos importados.");
+              } else {
+                Alert.alert("Error", res.message || "Archivo inválido.");
+              }
+            } catch {
+              Alert.alert("Error", "No se pudo leer el archivo seleccionado.");
+            }
+          },
+        },
+      ],
+    );
+  };
 
-      const handleImport = () => {
-        Alert.alert(
-          "Importar respaldo",
-          "Esto reemplazará tus metas y finanzas actuales con los datos del archivo .json. ¿Continuar?",
-          [
-            { text: "Cancelar", style: "cancel" },
-            {
-              text: "Importar",
-              style: "destructive",
-              onPress: async () => {
-                try {
-                  const res = await importLocalBackup();
-                  if (res.cancelled) return;
-                  if (res.ok) {
-                    Alert.alert("Listo", res.message || "Datos importados.");
-                  } else {
-                    Alert.alert("Error", res.message || "Archivo inválido.");
-                  }
-                } catch {
-                  Alert.alert("Error", "No se pudo leer el archivo seleccionado.");
-                }
-              },
-            },
-          ],
-        );
-      };
-
-
-// Formato legible para guardar en el store (YYYY-MM-DD)
-const formattedDate = targetDate.toISOString().slice(0, 10);
+  // Formato legible para guardar en el store (YYYY-MM-DD)
+  const formattedDate = targetDate.toISOString().slice(0, 10);
 
   const [openHabitsSection, setOpenHabitsSection] = useState(true);
   const [openFinanceSection, setOpenFinanceSection] = useState(false);
@@ -300,7 +298,7 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
         </View>
       </View>
 
-     {/* --- SELECTOR DE IDIOMA (BENTO NEGRO CON CALOR + GLOSS) --- */}
+      {/* --- SELECTOR DE IDIOMA (BENTO NEGRO CON CALOR + GLOSS) --- */}
       <View style={commonStyles.bentoDark}>
         <ImageBackground
           source={require("@/assets/images/heatline.jpg")}
@@ -406,7 +404,9 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
             {/* --- META DE PASOS --- */}
             <View style={styles.innerBlock}>
               <Text style={commonStyles.sectionTitle}>{t.dailyStepsGoal}</Text>
-              <View style={[commonStyles.row, { marginTop: 10, columnGap: 10 }]}>
+              <View
+                style={[commonStyles.row, { marginTop: 10, columnGap: 10 }]}
+              >
                 <TextInput
                   style={[commonStyles.input, { flex: 1, marginBottom: 0 }]}
                   keyboardType="numeric"
@@ -457,7 +457,7 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
                       />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.itemTitle}>
-                          {g.title} ({g.subGoals.length}/8)
+                          {g.title} ({g.subGoals.length})
                         </Text>
                         <Text style={styles.hintText}>
                           {isOpen ? t.hideSubgoals : t.tapToSeeSubgoals}
@@ -701,9 +701,16 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
 
       <View style={commonStyles.sectionCard}>
         <Text style={commonStyles.sectionTitle}>Respaldo local</Text>
-        <Text style={{ fontSize: 13, color: "#6B7280", marginTop: 4, marginBottom: 14 }}>
-          Descarga tus datos en un archivo .json o importa un respaldo previo para
-          poblar la app.
+        <Text
+          style={{
+            fontSize: 13,
+            color: "#6B7280",
+            marginTop: 4,
+            marginBottom: 14,
+          }}
+        >
+          Descarga tus datos en un archivo .json o importa un respaldo previo
+          para poblar la app.
         </Text>
 
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -746,8 +753,8 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
               Importar
             </Text>
           </TouchableOpacity>
-          </View>
         </View>
+      </View>
 
       {/* --- MODAL META PRIMARIA --- */}
       <Modal visible={goalModal.open} transparent animationType="fade">
@@ -814,222 +821,234 @@ const formattedDate = targetDate.toISOString().slice(0, 10);
       </Modal>
 
       {/* --- MODAL SUBMETA --- */}
-    <Modal visible={subModal.open} transparent animationType="fade">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={commonStyles.modalBackdrop}
-      >
-        <View style={[commonStyles.modalCard, { maxHeight: "90%" }]}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={commonStyles.sectionHeader}>
-              <Text style={commonStyles.sectionTitle}>
-                {subModal.subId ? t.editSubgoal : t.newSubgoal}
-              </Text>
+      <Modal visible={subModal.open} transparent animationType="fade">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={commonStyles.modalBackdrop}
+        >
+          <View style={[commonStyles.modalCard, { maxHeight: "90%" }]}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              <View style={commonStyles.sectionHeader}>
+                <Text style={commonStyles.sectionTitle}>
+                  {subModal.subId ? t.editSubgoal : t.newSubgoal}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setActiveDateField(null);
+                    setSubModal((m) => ({ ...m, open: false }));
+                  }}
+                >
+                  <X size={20} color={THEME.textSecondary} />
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                style={commonStyles.input}
+                placeholderTextColor={THEME.placeholder}
+                placeholder={t.subgoalPlaceholder}
+                value={subModal.title}
+                onChangeText={(title) => setSubModal((m) => ({ ...m, title }))}
+              />
+
+              <Text style={commonStyles.label}>{t.frequency}</Text>
+              <View style={styles.freqRow}>
+                {(
+                  [
+                    { key: "daily", label: t.freqDaily, unit: t.unitDays },
+                    {
+                      key: "weekly",
+                      label: t.freqWeekly,
+                      unit: t.unitSessions,
+                    },
+                    { key: "monthly", label: t.freqMonthly, unit: t.unitTimes },
+                    { key: "yearly", label: t.freqYearly, unit: t.unitTimes },
+                  ] as const
+                ).map((f) => (
+                  <TouchableOpacity
+                    key={f.key}
+                    onPress={() =>
+                      setSubModal((m) => ({
+                        ...m,
+                        frequency: f.key,
+                        unit: f.unit,
+                      }))
+                    }
+                    style={[
+                      styles.freqPill,
+                      subModal.frequency === f.key && styles.freqPillActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.freqText,
+                        subModal.frequency === f.key && styles.freqTextActive,
+                      ]}
+                    >
+                      {f.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {subModal.frequency === "weekly" && (
+                <>
+                  <Text style={commonStyles.label}>{t.whichDaysToday}</Text>
+                  <View style={styles.daysRow}>
+                    {WEEK_DAYS.map((d) => {
+                      const active = subModal.daysOfWeek.includes(d.value);
+                      return (
+                        <TouchableOpacity
+                          key={d.value}
+                          onPress={() => toggleDay(d.value)}
+                          style={[
+                            styles.dayPill,
+                            active && styles.dayPillActive,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.dayText,
+                              active && styles.dayTextActive,
+                            ]}
+                          >
+                            {d.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+
+              {subModal.frequency === "monthly" && (
+                <Text style={styles.infoNote}>{t.monthlyInfoNote}</Text>
+              )}
+              {subModal.frequency === "yearly" && (
+                <Text style={styles.infoNote}>{t.yearlyInfoNote}</Text>
+              )}
+
+              {/* --- Rango de fechas con selector nativo --- */}
+              <Text style={commonStyles.label}>{t.dateRangeLabel}</Text>
+              <View style={[commonStyles.row, { columnGap: 10 }]}>
+                <TouchableOpacity
+                  style={[
+                    commonStyles.input,
+                    {
+                      flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      columnGap: 6,
+                    },
+                  ]}
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    setActiveDateField((prev) =>
+                      prev === "startDate" ? null : "startDate",
+                    )
+                  }
+                >
+                  <Calendar size={15} color={THEME.textSecondary} />
+                  <Text
+                    style={{
+                      color: subModal.startDate
+                        ? THEME.text
+                        : THEME.placeholder,
+                      fontSize: 14,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {subModal.startDate || t.startDatePlaceholder}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    commonStyles.input,
+                    {
+                      flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      columnGap: 6,
+                    },
+                  ]}
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    setActiveDateField((prev) =>
+                      prev === "endDate" ? null : "endDate",
+                    )
+                  }
+                >
+                  <Calendar size={15} color={THEME.textSecondary} />
+                  <Text
+                    style={{
+                      color: subModal.endDate ? THEME.text : THEME.placeholder,
+                      fontSize: 14,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {subModal.endDate || t.endDatePlaceholder}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {activeDateField && (
+                <DateTimePicker
+                  value={parseLocalDate(subModal[activeDateField])}
+                  mode="date"
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  onChange={handleDateChange}
+                  minimumDate={
+                    activeDateField === "endDate" && subModal.startDate
+                      ? parseLocalDate(subModal.startDate)
+                      : undefined
+                  }
+                />
+              )}
+
+              <View style={styles.previewBox}>
+                <Text style={styles.previewText}>
+                  {t.autoTargetPreview}{" "}
+                  <Text style={{ fontWeight: "800", color: THEME.heatYellow }}>
+                    0 / {computedTarget} {subModal.unit}
+                  </Text>
+                </Text>
+              </View>
+
               <TouchableOpacity
+                style={commonStyles.primaryBtn}
                 onPress={() => {
+                  if (!subModal.title.trim()) return;
+                  const payload = {
+                    title: subModal.title.trim(),
+                    target: computedTarget,
+                    unit: subModal.unit.trim() || t.unitTimes,
+                    frequency: subModal.frequency,
+                    daysOfWeek:
+                      subModal.frequency === "weekly"
+                        ? subModal.daysOfWeek
+                        : [],
+                    startDate: subModal.startDate,
+                    endDate: subModal.endDate,
+                  };
+
+                  if (subModal.subId) {
+                    updateSubGoal(subModal.goalId, subModal.subId, payload);
+                  } else {
+                    addSubGoal(subModal.goalId, { ...payload, current: 0 });
+                  }
                   setActiveDateField(null);
                   setSubModal((m) => ({ ...m, open: false }));
                 }}
               >
-                <X size={20} color={THEME.textSecondary} />
+                <Text style={commonStyles.primaryBtnText}>{t.saveSubgoal}</Text>
               </TouchableOpacity>
-            </View>
-
-            <TextInput
-              style={commonStyles.input}
-              placeholderTextColor={THEME.placeholder}
-              placeholder={t.subgoalPlaceholder}
-              value={subModal.title}
-              onChangeText={(title) => setSubModal((m) => ({ ...m, title }))}
-            />
-
-            <Text style={commonStyles.label}>{t.frequency}</Text>
-            <View style={styles.freqRow}>
-              {(
-                [
-                  { key: "daily", label: t.freqDaily, unit: t.unitDays },
-                  { key: "weekly", label: t.freqWeekly, unit: t.unitSessions },
-                  { key: "monthly", label: t.freqMonthly, unit: t.unitTimes },
-                  { key: "yearly", label: t.freqYearly, unit: t.unitTimes },
-                ] as const
-              ).map((f) => (
-                <TouchableOpacity
-                  key={f.key}
-                  onPress={() =>
-                    setSubModal((m) => ({
-                      ...m,
-                      frequency: f.key,
-                      unit: f.unit,
-                    }))
-                  }
-                  style={[
-                    styles.freqPill,
-                    subModal.frequency === f.key && styles.freqPillActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.freqText,
-                      subModal.frequency === f.key && styles.freqTextActive,
-                    ]}
-                  >
-                    {f.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {subModal.frequency === "weekly" && (
-              <>
-                <Text style={commonStyles.label}>{t.whichDaysToday}</Text>
-                <View style={styles.daysRow}>
-                  {WEEK_DAYS.map((d) => {
-                    const active = subModal.daysOfWeek.includes(d.value);
-                    return (
-                      <TouchableOpacity
-                        key={d.value}
-                        onPress={() => toggleDay(d.value)}
-                        style={[styles.dayPill, active && styles.dayPillActive]}
-                      >
-                        <Text
-                          style={[styles.dayText, active && styles.dayTextActive]}
-                        >
-                          {d.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </>
-            )}
-
-            {subModal.frequency === "monthly" && (
-              <Text style={styles.infoNote}>{t.monthlyInfoNote}</Text>
-            )}
-            {subModal.frequency === "yearly" && (
-              <Text style={styles.infoNote}>{t.yearlyInfoNote}</Text>
-            )}
-
-            {/* --- Rango de fechas con selector nativo --- */}
-            <Text style={commonStyles.label}>{t.dateRangeLabel}</Text>
-            <View style={[commonStyles.row, { columnGap: 10 }]}>
-              <TouchableOpacity
-                style={[
-                  commonStyles.input,
-                  {
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    columnGap: 6,
-                  },
-                ]}
-                activeOpacity={0.8}
-                onPress={() =>
-                  setActiveDateField((prev) =>
-                    prev === "startDate" ? null : "startDate",
-                  )
-                }
-              >
-                <Calendar size={15} color={THEME.textSecondary} />
-                <Text
-                  style={{
-                    color: subModal.startDate
-                      ? THEME.text
-                      : THEME.placeholder,
-                    fontSize: 14,
-                  }}
-                  numberOfLines={1}
-                >
-                  {subModal.startDate || t.startDatePlaceholder}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  commonStyles.input,
-                  {
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    columnGap: 6,
-                  },
-                ]}
-                activeOpacity={0.8}
-                onPress={() =>
-                  setActiveDateField((prev) =>
-                    prev === "endDate" ? null : "endDate",
-                  )
-                }
-              >
-                <Calendar size={15} color={THEME.textSecondary} />
-                <Text
-                  style={{
-                    color: subModal.endDate ? THEME.text : THEME.placeholder,
-                    fontSize: 14,
-                  }}
-                  numberOfLines={1}
-                >
-                  {subModal.endDate || t.endDatePlaceholder}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {activeDateField && (
-              <DateTimePicker
-                value={parseLocalDate(subModal[activeDateField])}
-                mode="date"
-                display={Platform.OS === "ios" ? "spinner" : "default"}
-                onChange={handleDateChange}
-                minimumDate={
-                  activeDateField === "endDate" && subModal.startDate
-                    ? parseLocalDate(subModal.startDate)
-                    : undefined
-                }
-              />
-            )}
-
-            <View style={styles.previewBox}>
-              <Text style={styles.previewText}>
-                {t.autoTargetPreview}{" "}
-                <Text style={{ fontWeight: "800", color: THEME.heatYellow }}>
-                  0 / {computedTarget} {subModal.unit}
-                </Text>
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={commonStyles.primaryBtn}
-              onPress={() => {
-                if (!subModal.title.trim()) return;
-                const payload = {
-                  title: subModal.title.trim(),
-                  target: computedTarget,
-                  unit: subModal.unit.trim() || t.unitTimes,
-                  frequency: subModal.frequency,
-                  daysOfWeek:
-                    subModal.frequency === "weekly" ? subModal.daysOfWeek : [],
-                  startDate: subModal.startDate,
-                  endDate: subModal.endDate,
-                };
-
-                if (subModal.subId) {
-                  updateSubGoal(subModal.goalId, subModal.subId, payload);
-                } else {
-                  addSubGoal(subModal.goalId, { ...payload, current: 0 });
-                }
-                setActiveDateField(null);
-                setSubModal((m) => ({ ...m, open: false }));
-              }}
-            >
-              <Text style={commonStyles.primaryBtnText}>{t.saveSubgoal}</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {/* --- MODAL CUENTA DE AHORRO --- */}
       <Modal visible={accModal.open} transparent animationType="fade">

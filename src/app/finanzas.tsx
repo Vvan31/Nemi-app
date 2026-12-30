@@ -25,7 +25,10 @@ import { useFinanceStore } from "../store/useFinanceStore";
 import { TransactionType } from "../types/finance";
 
 const fmt = (n: number) =>
-  `$${n.toLocaleString("es-MX", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  `$${n.toLocaleString("es-MX", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 export default function FinanzasScreen() {
   const {
@@ -159,7 +162,7 @@ export default function FinanzasScreen() {
           </View>
         </View>
 
-        <Text style={styles.totalBigDark}>{fmt(totalSavings)} MXN</Text>
+        <Text style={styles.totalBigDark}>{fmt(totalSavings)}</Text>
 
         {accounts.length === 0 ? (
           <Text style={styles.emptyTextDark}>{t.emptyAccountsFinance}</Text>

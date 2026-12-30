@@ -10,7 +10,7 @@ import {
   ScrollView,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { ProgressRing } from "../components/ProgressRing";
 import { useNemiStore } from "../store/useNemiStore";
@@ -61,7 +61,7 @@ export default function MetasScreen() {
           </View>
         ) : (
           <>
-            <Text style={metasStyles.sectionLabel}>Tus metas</Text>
+            <Text style={metasStyles.sectionLabel}>{t.yourGoals}</Text>
             <View style={metasStyles.grid}>
               {goals.map((g) => {
                 const progress = getGoalProgress(g.id);
