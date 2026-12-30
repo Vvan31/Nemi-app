@@ -204,7 +204,7 @@ export default function HoyScreen() {
         contentContainerStyle={styles.content}
       >
         <Text style={styles.dateText}>{todayFormatted}</Text>
-        <Text style={styles.header}>{t.todayGreeting}</Text>
+        {/* <Text style={styles.header}>{t.todayGreeting}</Text> */}
 
         {/* --- BENTO HERO NEGRO: PASOS (con calor + efecto gloss/ruido) --- */}
         <View style={styles.heroDark}>
@@ -353,7 +353,6 @@ export default function HoyScreen() {
               })}
             </View>
           )}
-        
         </View>
       </ScrollView>
 
