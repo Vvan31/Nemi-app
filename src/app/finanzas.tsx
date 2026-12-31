@@ -31,8 +31,8 @@ export default function FinanzasScreen() {
   const summary = getMonthlySummary();
   const totalSavings = getTotalSavingsBalance();
   const monthlyYield = getEstimatedMonthlyYield();
-  const { t } = useT();
-
+  const { t , lang } = useT();
+  const isEn = lang === "en";
   const [quickTxOpen, setQuickTxOpen] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
 
@@ -59,10 +59,22 @@ export default function FinanzasScreen() {
   const selectedMonth = String(selectedDate.getMonth() + 1).padStart(2, "0");
   const monthPrefix = `${selectedYear}-${selectedMonth}`;
 
-  const selectedMonthLabel = selectedDate.toLocaleDateString("es-MX", {
-    month: "long",
-    year: "numeric",
-  });
+ const SHORT_MONTHS_ES = [
+  "ene", "feb", "mar", "abr", "may", "jun",
+  "jul", "ago", "sep", "oct", "nov", "dic",
+];
+const SHORT_MONTHS_EN = [
+  "jan", "feb", "mar", "apr", "may", "jun",
+  "jul", "aug", "sep", "oct", "nov", "dec",
+];
+
+const monthIndex = selectedDate.getMonth();
+const shortMonth = isEn
+  ? SHORT_MONTHS_EN[monthIndex]
+  : SHORT_MONTHS_ES[monthIndex];
+
+// Resultado: "Ene 2026" o "Jan 2026" (siempre 3 letras, sin punto)
+const selectedMonthLabel = `${shortMonth} ${selectedYear}`;
 
   // Filtra primero por mes y luego por tipo
   const monthTxs = transactions.filter((tx) => tx.date.startsWith(monthPrefix));
