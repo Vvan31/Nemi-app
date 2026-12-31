@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Home, Settings, Target, Wallet } from "lucide-react-native";
+import { Home, Settings, Target, Users, Wallet } from "lucide-react-native";
 import { useEffect } from "react";
 import { AppState, AppStateStatus } from "react-native";
 import { useT } from "../i18n";
@@ -49,6 +49,13 @@ export default function TabLayout() {
         tabBarInactiveTintColor: "#9CA3AF",
       }}
     >
+      <Tabs.Screen
+        name="compartidas"
+        options={{
+          title: "Retos",
+          tabBarIcon: ({ color, size }) => <Users size={size} color={color} />,
+        }}
+      />
       <Tabs.Screen
         name="index"
         options={{

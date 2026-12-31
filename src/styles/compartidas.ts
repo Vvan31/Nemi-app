@@ -1,0 +1,195 @@
+import { COLORS } from "@/styles/common";
+import { StyleSheet } from "react-native";
+
+export const compartidasStyles = StyleSheet.create({
+  centerScreen: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    backgroundColor: COLORS.bg || "#FFFFFF",
+  },
+  gateCard: {
+    width: "100%",
+    backgroundColor: "#0B0B0D",
+    borderRadius: 24,
+    padding: 24,
+    alignItems: "center",
+  },
+  gateIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "rgba(255,183,3,0.16)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  gateTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    marginBottom: 6,
+  },
+  gateSub: {
+    fontSize: 13,
+    color: "rgba(255,255,255,0.7)",
+    textAlign: "center",
+    marginBottom: 16,
+    lineHeight: 19,
+  },
+  headerRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+},
+iconBtn: {
+  width: 38,
+  height: 38,
+  borderRadius: 12,
+  backgroundColor: "#F3F4F6",
+  alignItems: "center",
+  justifyContent: "center",
+  flexShrink: 0,
+},
+  actionsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 16,
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 14,
+  },
+  actionBtnDark: {
+    backgroundColor: "#0B0B0D",
+  },
+  actionBtnLight: {
+    backgroundColor: "#F3F4F6",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  actionBtnText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  challengeHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    marginBottom: 12,
+    gap: 8,
+  },
+  metaText: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  sharePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#F3F4F6",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  shareText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#0B0B0D",
+  },
+  checkTodayBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#FFB703",
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginBottom: 14,
+  },
+  checkTodayBtnDone: {
+    backgroundColor: "#16A34A",
+  },
+  checkTodayText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#0B0B0D",
+  },
+  raceTrackWrap: {
+    gap: 12,
+  },
+  raceRow: {
+    gap: 5,
+  },
+  raceTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  playerName: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: COLORS.text,
+  },
+  scoreText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: COLORS.textSecondary,
+  },
+  trackBg: {
+    height: 10,
+    borderRadius: 999,
+    backgroundColor: "#E5E7EB",
+    overflow: "hidden",
+  },
+  trackFill: {
+    height: "100%",
+    borderRadius: 999,
+  },
+  freqRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 14,
+  },
+  freqPill: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+  },
+  freqPillActive: {
+    backgroundColor: "#0B0B0D",
+  },
+  freqText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: COLORS.textSecondary,
+  },
+  foundBox: {
+    marginTop: 14,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  foundTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: COLORS.text,
+  },
+});
