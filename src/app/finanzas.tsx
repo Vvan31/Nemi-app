@@ -72,7 +72,7 @@ export default function FinanzasScreen() {
       : monthTxs.filter((tx) => tx.type === txFilter);
 
   return (
-    <View>
+    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.dateText}>{currentMonthName}</Text>
 
