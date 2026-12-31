@@ -17,14 +17,14 @@ Notifications.setNotificationHandler({
 const MORNING_ID = "nemi-morning-reminder";
 const EVENING_ID = "nemi-evening-reminder";
 
-function getTranslations() {
+function getLangAndTranslations() {
   const lang = useI18nStore.getState().lang;
-  return translations[lang];
+  return { lang, t: translations[lang] };
 }
 
 export async function ensureNotificationsReady(): Promise<boolean> {
   if (Platform.OS === "web") return false;
-  const t = getTranslations();
+  const { t } = getLangAndTranslations();
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("nemi-daily", {
@@ -46,19 +46,26 @@ export async function ensureNotificationsReady(): Promise<boolean> {
   return finalStatus === "granted";
 }
 
-function getPendingSummary() {
+function getTodaySummary() {
   const { goals, stepsToday, stepsTarget } = useNemiStore.getState();
 
-  const pendingItems = goals.flatMap((g) =>
-    g.subGoals.filter((s) => {
-      const { showToday, doneToday } = getSubGoalTodayStatus(s);
-      return showToday && !doneToday;
-    }),
+  const todaySubGoals = goals.flatMap((g) =>
+    g.subGoals.filter((s) => getSubGoalTodayStatus(s).showToday),
   );
 
+  const pendingItems = todaySubGoals.filter(
+    (s) => !getSubGoalTodayStatus(s).doneToday,
+  );
+  const completedCount = todaySubGoals.length - pendingItems.length;
+  const totalCount = todaySubGoals.length;
+
   const stepsLeft = Math.max(0, stepsTarget - stepsToday);
+
   return {
+    totalCount,
+    completedCount,
     pendingCount: pendingItems.length,
+    pendingTitles: pendingItems.map((s) => s.title),
     stepsLeft,
   };
 }
@@ -68,19 +75,31 @@ export async function scheduleDailyReminders() {
   const ready = await ensureNotificationsReady();
   if (!ready) return;
 
-  const t = getTranslations();
+  const { lang, t } = getLangAndTranslations();
+  const isEs = lang === "es";
 
   // Cancel old schedules so we don't stack duplicates
-  await Notifications.cancelScheduledNotificationAsync(MORNING_ID).catch(() => {});
-  await Notifications.cancelScheduledNotificationAsync(EVENING_ID).catch(() => {});
+  await Notifications.cancelScheduledNotificationAsync(MORNING_ID).catch(
+    () => {},
+  );
+  await Notifications.cancelScheduledNotificationAsync(EVENING_ID).catch(
+    () => {},
+  );
 
-  const { pendingCount, stepsLeft } = getPendingSummary();
+  const { totalCount, completedCount, pendingCount, pendingTitles, stepsLeft } =
+    getTodaySummary();
 
-  // 8:00 AM — Morning pending items
-  const morningBody =
-    pendingCount > 0
-      ? t.notifMorningPending(pendingCount)
-      : t.notifMorningEmpty;
+  // 8:00 AM — Pendientes de HOY (con lista de nombres)
+  let morningBody: string;
+  if (pendingCount > 0) {
+    const preview = pendingTitles.slice(0, 3).join(", ");
+    const extra = pendingCount > 3 ? ` (+${pendingCount - 3})` : "";
+    morningBody = isEs
+      ? `Hoy tienes ${pendingCount} pendientes: ${preview}${extra}.`
+      : `You have ${pendingCount} tasks today: ${preview}${extra}.`;
+  } else {
+    morningBody = t.notifMorningEmpty;
+  }
 
   await Notifications.scheduleNotificationAsync({
     identifier: MORNING_ID,
@@ -97,19 +116,33 @@ export async function scheduleDailyReminders() {
     },
   });
 
-  // 6:00 PM — Evening check-in (pending items + steps)
-  const parts: string[] = [];
-  if (pendingCount > 0) {
-    parts.push(t.notifEveningPendingCount(pendingCount));
+  // 6:00 PM — Progreso "X de Y completados, ¡tú puedes!"
+  let eveningBody: string;
+  if (totalCount === 0) {
+    eveningBody =
+      stepsLeft > 0
+        ? isEs
+          ? `Te faltan ${stepsLeft.toLocaleString()} pasos hoy, ¡tú puedes!`
+          : `${stepsLeft.toLocaleString()} steps left today, you got this!`
+        : t.notifEveningAllDone;
+  } else if (completedCount < totalCount) {
+    const stepsNote =
+      stepsLeft > 0
+        ? isEs
+          ? ` · Faltan ${stepsLeft.toLocaleString()} pasos`
+          : ` · ${stepsLeft.toLocaleString()} steps left`
+        : "";
+    eveningBody = isEs
+      ? `${completedCount} de ${totalCount} completados, ¡tú puedes!${stepsNote}`
+      : `${completedCount} of ${totalCount} completed, you got this!${stepsNote}`;
+  } else {
+    eveningBody =
+      stepsLeft > 0
+        ? isEs
+          ? `¡${completedCount} de ${totalCount} completados! Solo te faltan ${stepsLeft.toLocaleString()} pasos.`
+          : `${completedCount} of ${totalCount} completed! Just ${stepsLeft.toLocaleString()} steps left.`
+        : t.notifEveningAllDone;
   }
-  if (stepsLeft > 0) {
-    parts.push(t.notifEveningStepsLeft(stepsLeft.toLocaleString()));
-  }
-
-  const eveningBody =
-    parts.length > 0
-      ? t.notifEveningBody(parts.join(t.notifEveningJoiner))
-      : t.notifEveningAllDone;
 
   await Notifications.scheduleNotificationAsync({
     identifier: EVENING_ID,
