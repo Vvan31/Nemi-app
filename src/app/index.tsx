@@ -9,20 +9,18 @@ import {
   Coffee,
   Footprints,
   Plus,
-  RefreshCw,
-  X,
+  RefreshCw
 } from "lucide-react-native";
 import { useState } from "react";
 import {
   ImageBackground,
-  Modal,
   Platform,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
+import { QuickTransactionModal } from "../components/QuickTransactionModal";
 import { getSubGoalTodayStatus, useNemiStore } from "../store/useNemiStore";
 
 import { COLORS } from "@/styles/common";
@@ -58,6 +56,8 @@ export default function HoyScreen() {
   const [openToday, setOpenToday] = useState(true);
   const [openMonthly, setOpenMonthly] = useState(true);
   const [openYearly, setOpenYearly] = useState(false);
+
+  const [quickTxOpen, setQuickTxOpen] = useState(false);
 
   const stepsPct =
     stepsTarget > 0
@@ -360,99 +360,15 @@ export default function HoyScreen() {
       <TouchableOpacity
         style={styles.fab}
         activeOpacity={0.85}
-        onPress={() =>
-          setQuickExpense({
-            open: true,
-            title: "",
-            amount: "",
-            categoryId: expenseCats[0]?.id || "",
-          })
-        }
-      >
+        onPress={() => setQuickTxOpen(true)}>
         <Plus size={24} color={COLORS.white} />
       </TouchableOpacity>
 
       {/* --- MODAL DE GASTO RÁPIDO --- */}
-      <Modal visible={quickExpense.open} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t.quickExpense}</Text>
-              <TouchableOpacity
-                onPress={() => setQuickExpense((q) => ({ ...q, open: false }))}
-              >
-                <X size={20} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={COLORS.placeholder}
-              placeholder={t.namePlaceholder}
-              value={quickExpense.title}
-              onChangeText={(title) =>
-                setQuickExpense((q) => ({ ...q, title }))
-              }
-            />
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={COLORS.placeholder}
-              placeholder={t.amountPlaceholder}
-              keyboardType="numeric"
-              value={quickExpense.amount}
-              onChangeText={(amount) =>
-                setQuickExpense((q) => ({ ...q, amount }))
-              }
-            />
-
-            <Text style={styles.modalLabel}>{t.category}</Text>
-            <View style={styles.catRow}>
-              {expenseCats.map((c) => {
-                const active = quickExpense.categoryId === c.id;
-                return (
-                  <TouchableOpacity
-                    key={c.id}
-                    onPress={() =>
-                      setQuickExpense((q) => ({ ...q, categoryId: c.id }))
-                    }
-                    style={[styles.catPill, active && styles.catPillActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.catPillText,
-                        active && styles.catPillTextActive,
-                      ]}
-                    >
-                      {c.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity
-              style={styles.saveBtn}
-              onPress={() => {
-                const amt = parseFloat(quickExpense.amount);
-                if (!quickExpense.title.trim() || isNaN(amt) || amt <= 0)
-                  return;
-                addTransaction({
-                  title: quickExpense.title.trim(),
-                  amount: amt,
-                  type: "expense",
-                  categoryId:
-                    quickExpense.categoryId ||
-                    expenseCats[0]?.id ||
-                    "sin-categoria",
-                });
-                setQuickExpense((q) => ({ ...q, open: false }));
-              }}
-            >
-              <Text style={styles.saveBtnText}>{t.saveExpense}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <QuickTransactionModal
+        visible={quickTxOpen}
+        onClose={() => setQuickTxOpen(false)}
+      />
     </View>
   );
 }

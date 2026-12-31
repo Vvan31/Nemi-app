@@ -33,6 +33,15 @@ interface FinanceState {
   addTransaction: (
     tx: Omit<Transaction, "id" | "date"> & { date?: string },
   ) => void;
+  updateTransaction: (
+    id: string,
+    patch: Partial<
+      Pick<
+        Transaction,
+        "title" | "amount" | "type" | "categoryId" | "accountId" | "date"
+      >
+    >,
+  ) => void;
   deleteTransaction: (id: string) => void;
 
   // Cálculos
@@ -108,8 +117,8 @@ export const useFinanceStore = create<FinanceState>()(
         set((state) => {
           const newTx: Transaction = {
             ...tx,
-            id: Date.now().toString(),
-            date: new Date().toISOString().slice(0, 10),
+            id: makeId(),
+            date: tx.date || getTodayKey(),
           };
 
           const updatedAccounts =
@@ -123,6 +132,40 @@ export const useFinanceStore = create<FinanceState>()(
 
           return {
             transactions: [newTx, ...state.transactions],
+            accounts: updatedAccounts,
+          };
+        }),
+
+      updateTransaction: (id, patch) =>
+        set((state) => {
+          const prev = state.transactions.find((t) => t.id === id);
+          if (!prev) return state;
+
+          const next: Transaction = { ...prev, ...patch };
+
+          // 1) Revertir el efecto del movimiento anterior en cuentas
+          let updatedAccounts =
+            prev.type === "saving" && prev.accountId
+              ? state.accounts.map((a) =>
+                  a.id === prev.accountId
+                    ? { ...a, balance: Math.max(0, a.balance - prev.amount) }
+                    : a,
+                )
+              : state.accounts;
+
+          // 2) Aplicar el efecto del movimiento actualizado en cuentas
+          if (next.type === "saving" && next.accountId) {
+            updatedAccounts = updatedAccounts.map((a) =>
+              a.id === next.accountId
+                ? { ...a, balance: a.balance + next.amount }
+                : a,
+            );
+          }
+
+          return {
+            transactions: state.transactions.map((t) =>
+              t.id === id ? next : t,
+            ),
             accounts: updatedAccounts,
           };
         }),

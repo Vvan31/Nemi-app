@@ -73,6 +73,24 @@ export const commonStyles = StyleSheet.create({
     marginTop: 6,
   },
 
+
+  // --- BOTÓN FLOTANTE (FAB) AMARILLO DEL TEMA ---
+  fab: {
+    position: "absolute",
+    right: 20,
+    bottom: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.heatYellow,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
   // --- BLOQUES BENTO ---
   // Bloque claro estándar
   sectionCard: {
