@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { Home, Settings, Target, Users, Wallet } from "lucide-react-native";
 import { useEffect } from "react";
-import { AppState, AppStateStatus } from "react-native";
+import { AppState, AppStateStatus, Platform } from "react-native";
 import { useT } from "../i18n";
 import { scheduleDailyReminders } from "../services/notifications";
 // import { syncTodaySteps } from "../services/health"; // <-- importa tu función actual de pasos
@@ -10,6 +10,19 @@ export default function TabLayout() {
   const { t } = useT();
 
   useEffect(() => {
+    // 0) En Web: limpiar el #access_token de la URL después de OAuth (evita hydration mismatch)
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      if (window.location.hash.includes("access_token=")) {
+        setTimeout(() => {
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search,
+          );
+        }, 300);
+      }
+    }
+
     // 1) Al abrir la app: sincroniza pasos y programa recordatorios
     const refreshAndSchedule = async () => {
       try {

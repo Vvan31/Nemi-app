@@ -1,18 +1,20 @@
 import { AuthModal } from "@/components/AuthModal";
 import {
+    ChallengeToLink,
+    LinkChallengeToGoalModal,
+} from "@/components/LinkChallengeToGoalModal";
+import {
     createSharedChallenge,
     findChallengeByCode,
     getMyChallengesWithRace,
     joinChallenge,
     MySharedChallenge,
-    syncChallengeCheckin,
 } from "@/services/challenges";
 import { supabase } from "@/services/supabase";
-import { getTodayKey } from "@/store/useNemiStore";
+import { getTodayKey, useNemiStore } from "@/store/useNemiStore";
 import { COLORS, commonStyles } from "@/styles/common";
 import { compartidasStyles as local } from "@/styles/compartidas";
 import {
-    Check,
     LogOut,
     Plus,
     RefreshCw,
@@ -33,10 +35,13 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View
+    View,
 } from "react-native";
 
 export default function CompartidasScreen() {
+  const store = useNemiStore() as any;
+  const localGoals: any[] = store.goals || [];
+
   const [userId, setUserId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -45,12 +50,13 @@ export default function CompartidasScreen() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Modal Crear reto
+  // Modal Crear reto (exige elegir una meta local)
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newFreq, setNewFreq] = useState<"daily" | "weekly" | "monthly">(
     "daily",
   );
+  const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   // Modal Unirse por código
@@ -63,6 +69,10 @@ export default function CompartidasScreen() {
   } | null>(null);
   const [searching, setSearching] = useState(false);
   const [joining, setJoining] = useState(false);
+
+  // Modal obligatorio para ligar reto al unirse por código
+  const [challengeToLink, setChallengeToLink] =
+    useState<ChallengeToLink | null>(null);
 
   const todayKey = getTodayKey();
   const monthPrefix = todayKey.slice(0, 7);
@@ -110,23 +120,59 @@ export default function CompartidasScreen() {
 
   const handleCreate = async () => {
     if (!newTitle.trim()) {
-      Alert.alert("Falta el nombre", "Escribe un título para tu reto.");
+      Alert.alert(
+        "Falta el nombre",
+        "Escribe un título para la submeta compartida.",
+      );
       return;
     }
+    if (!selectedGoalId) {
+      Alert.alert(
+        "Elige una meta",
+        "Debes seleccionar a qué meta personal se agregará.",
+      );
+      return;
+    }
+
     setCreating(true);
     try {
+      const localSubGoalId = `sg-shared-${Date.now()}`;
+
+      // 1) Crear el reto en Supabase
       const ch = await createSharedChallenge({
         title: newTitle.trim(),
         frequency: newFreq,
-        localSubgoalId: `shared-${Date.now()}`,
+        localSubgoalId: localSubGoalId,
       });
+
+      // 2) Agregarla obligatoriamente como submeta normal en la meta elegida
+      const newSubGoal = {
+        id: localSubGoalId,
+        title: newTitle.trim(),
+        frequency: newFreq,
+        target: newFreq === "monthly" ? 12 : newFreq === "weekly" ? 52 : 365,
+        current: 0,
+        completedDates: [],
+        sharedChallengeId: ch.id,
+        sharedInviteCode: (ch as any).invite_code || (ch as any).inviteCode,
+      };
+
+      if (store.addSubGoal) {
+        store.addSubGoal(selectedGoalId, newSubGoal);
+      } else {
+        useNemiStore.setState((state: any) => ({
+          goals: state.goals.map((g: any) =>
+            g.id === selectedGoalId
+              ? { ...g, subGoals: [...(g.subGoals || []), newSubGoal] }
+              : g,
+          ),
+        }));
+      }
+
       setNewTitle("");
+      setSelectedGoalId(null);
       setCreateOpen(false);
       await loadChallenges();
-      Alert.alert(
-        "¡Reto creado!",
-        `Comparte el código ${ch.invite_code} con tus amigos.`,
-      );
     } catch (err: any) {
       Alert.alert("Error al crear", err?.message || "Intenta de nuevo.");
     } finally {
@@ -159,28 +205,27 @@ export default function CompartidasScreen() {
     if (!foundChallenge) return;
     setJoining(true);
     try {
-      await joinChallenge(foundChallenge.id, `shared-${Date.now()}`);
+      const localId = `sg-shared-${Date.now()}`;
+      await joinChallenge(foundChallenge.id, localId);
+
+      const toLink: ChallengeToLink = {
+        id: foundChallenge.id,
+        title: foundChallenge.title,
+        inviteCode: codeInput.trim().toUpperCase(),
+        frequency: foundChallenge.frequency as "daily" | "weekly" | "monthly",
+      };
+
       setJoinOpen(false);
       setCodeInput("");
       setFoundChallenge(null);
       await loadChallenges();
+
+      // Abrir el modal para que este usuario la agregue a su propia meta
+      setChallengeToLink(toLink);
     } catch (err: any) {
       Alert.alert("Error al unirse", err?.message || "Intenta de nuevo.");
     } finally {
       setJoining(false);
-    }
-  };
-
-  const handleToggleToday = async (ch: MySharedChallenge) => {
-    try {
-      await syncChallengeCheckin({
-        challengeId: ch.id,
-        dateKey: todayKey,
-        completed: !ch.doneTodayByMe,
-      });
-      await loadChallenges();
-    } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo actualizar tu avance.");
     }
   };
 
@@ -196,7 +241,7 @@ export default function CompartidasScreen() {
     );
   }
 
-  // --- ESTADO SIN SESIÓN: PEDIR INICIAR SESIÓN ---
+  // --- ESTADO SIN SESIÓN ---
   if (!userId) {
     return (
       <View style={local.centerScreen}>
@@ -206,8 +251,8 @@ export default function CompartidasScreen() {
           </View>
           <Text style={local.gateTitle}>Metas compartidas</Text>
           <Text style={local.gateSub}>
-            Inicia sesión para crear retos, unirte con código y ver en modo
-            carrera cómo van tus amigos este mes.
+            Inicia sesión para crear submetas compartidas, unirte con código y
+            ver en modo carrera cómo van tus amigos este mes.
           </Text>
           <TouchableOpacity
             style={[commonStyles.primaryBtn, { width: "100%", marginTop: 8 }]}
@@ -228,7 +273,7 @@ export default function CompartidasScreen() {
     );
   }
 
-  // --- ESTADO CON SESIÓN: CARRERA + CREAR / UNIRSE ---
+  // --- ESTADO CON SESIÓN: SOLO COMUNIDAD / CARRERA ---
   return (
     <ScrollView
       style={commonStyles.screen}
@@ -244,19 +289,20 @@ export default function CompartidasScreen() {
       }
     >
       {/* Header */}
-    <View style={[commonStyles.header, local.headerRow]}>
+      <View style={[commonStyles.header, local.headerRow]}>
         <View style={{ flex: 1 }}>
-            <Text style={commonStyles.kicker}>COMUNIDAD</Text>
-            <Text style={commonStyles.screenTitle}>Metas compartidas</Text>
+          <Text style={commonStyles.kicker}>COMUNIDAD</Text>
+          <Text style={commonStyles.screenTitle}>Metas compartidas</Text>
         </View>
         <TouchableOpacity
-            onPress={handleLogout}
-            hitSlop={8}
-            style={local.iconBtn}
+          onPress={handleLogout}
+          hitSlop={8}
+          style={local.iconBtn}
         >
-            <LogOut size={18} color={COLORS.textSecondary} />
+          <LogOut size={18} color={COLORS.textSecondary} />
         </TouchableOpacity>
-    </View>
+      </View>
+
       {/* Acciones principales */}
       <View style={local.actionsRow}>
         <TouchableOpacity
@@ -325,30 +371,9 @@ export default function CompartidasScreen() {
                 </TouchableOpacity>
               </View>
 
-              {/* Botón rápido de check-in de hoy */}
-              <TouchableOpacity
-                style={[
-                  local.checkTodayBtn,
-                  ch.doneTodayByMe && local.checkTodayBtnDone,
-                ]}
-                onPress={() => handleToggleToday(ch)}
-                activeOpacity={0.85}
-              >
-                <Check
-                  size={16}
-                  color={ch.doneTodayByMe ? "#FFFFFF" : "#0B0B0D"}
-                />
-                <Text
-                  style={[
-                    local.checkTodayText,
-                    ch.doneTodayByMe && { color: "#FFFFFF" },
-                  ]}
-                >
-                  {ch.doneTodayByMe
-                    ? "¡Completado hoy!"
-                    : "Marcar avance de hoy"}
-                </Text>
-              </TouchableOpacity>
+              <Text style={local.hintText}>
+                Se actualiza automáticamente cuando la marcas en Hoy o Metas.
+              </Text>
 
               {/* Pista de carrera */}
               <View style={local.raceTrackWrap}>
@@ -373,9 +398,7 @@ export default function CompartidasScreen() {
                           >
                             {p.displayName} {isMe ? "(tú)" : ""}
                           </Text>
-                          {isLeader && (
-                            <Trophy size={13} color="#FFB703" />
-                          )}
+                          {isLeader && <Trophy size={13} color="#FFB703" />}
                         </View>
                         <Text style={local.scoreText}>
                           {p.completedCount}{" "}
@@ -407,20 +430,27 @@ export default function CompartidasScreen() {
         })
       )}
 
-      {/* --- MODAL CREAR RETO --- */}
+      {/* --- MODAL CREAR RETO (OBLIGATORIO LIGAR A UNA META) --- */}
       <Modal visible={createOpen} transparent animationType="fade">
         <View style={commonStyles.modalBackdrop}>
           <View style={commonStyles.modalCard}>
             <View style={commonStyles.sectionHeader}>
-              <Text style={commonStyles.sectionTitle}>Nuevo reto compartido</Text>
-              <TouchableOpacity onPress={() => setCreateOpen(false)}>
+              <Text style={commonStyles.sectionTitle}>
+                Nuevo reto compartido
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setCreateOpen(false);
+                  setSelectedGoalId(null);
+                }}
+              >
                 <X size={20} color={COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <TextInput
               style={commonStyles.input}
-              placeholder="Ej. Leer 10 páginas, Ir al gym..."
+              placeholder="Ej. Estudiar francés, Ir al gym..."
               placeholderTextColor={COLORS.placeholder}
               value={newTitle}
               onChangeText={setNewTitle}
@@ -443,10 +473,7 @@ export default function CompartidasScreen() {
                     style={[local.freqPill, active && local.freqPillActive]}
                   >
                     <Text
-                      style={[
-                        local.freqText,
-                        active && { color: "#FFFFFF" },
-                      ]}
+                      style={[local.freqText, active && { color: "#FFFFFF" }]}
                     >
                       {f.label}
                     </Text>
@@ -455,10 +482,48 @@ export default function CompartidasScreen() {
               })}
             </View>
 
+            <Text style={commonStyles.label}>
+              ¿A qué meta tuya se agregará? *
+            </Text>
+            <ScrollView style={{ maxHeight: 160, marginBottom: 12 }}>
+              {localGoals.length === 0 ? (
+                <Text style={commonStyles.emptyText}>
+                  Primero crea una meta en la pestaña Metas.
+                </Text>
+              ) : (
+                localGoals.map((g) => {
+                  const active = selectedGoalId === g.id;
+                  return (
+                    <TouchableOpacity
+                      key={g.id}
+                      onPress={() => setSelectedGoalId(g.id)}
+                      style={[
+                        local.goalOption,
+                        active && local.goalOptionActive,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          local.goalDot,
+                          { backgroundColor: g.color || "#0B0B0D" },
+                        ]}
+                      />
+                      <Text style={local.goalOptionText} numberOfLines={1}>
+                        {g.title}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+
             <TouchableOpacity
-              style={[commonStyles.primaryBtn, creating && { opacity: 0.7 }]}
+              style={[
+                commonStyles.primaryBtn,
+                (creating || !selectedGoalId) && { opacity: 0.6 },
+              ]}
               onPress={handleCreate}
-              disabled={creating}
+              disabled={creating || !selectedGoalId}
             >
               <Text style={commonStyles.primaryBtnText}>
                 {creating ? "Creando..." : "Crear y obtener código"}
@@ -467,6 +532,17 @@ export default function CompartidasScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* --- MODAL OBLIGATORIO PARA LIGAR RETO AL UNIRSE --- */}
+      <LinkChallengeToGoalModal
+        visible={!!challengeToLink}
+        challenge={challengeToLink}
+        onClose={() => setChallengeToLink(null)}
+        onConfirm={(_goalId, _createdSubGoalId) => {
+          setChallengeToLink(null);
+          loadChallenges();
+        }}
+      />
 
       {/* --- MODAL UNIRSE CON CÓDIGO --- */}
       <Modal visible={joinOpen} transparent animationType="fade">

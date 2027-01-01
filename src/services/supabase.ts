@@ -19,6 +19,6 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     storage: isServer ? noopStorage : AsyncStorage,
     autoRefreshToken: !isServer,
     persistSession: !isServer,
-    detectSessionInUrl: false,
+    detectSessionInUrl: Platform.OS === "web" && !isServer,
   },
 });

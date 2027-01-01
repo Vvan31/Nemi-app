@@ -1,3 +1,4 @@
+import { syncChallengeCheckin } from "@/services/challenges";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -123,6 +124,7 @@ interface NemiState {
     amount?: number,
   ) => void;
   dailyLogs: Record<string, string[]>;
+
   toggleSubGoalForToday: (goalId: string, subGoalId: string) => void;
   toggleSubGoalOnDate: (
     goalId: string,
@@ -235,11 +237,19 @@ export const useNemiStore = create<NemiState>()(
           ),
         })),
 
-      toggleSubGoalOnDate: (goalId, subGoalId, dateKey) => {
+    toggleSubGoalOnDate: (goalId, subGoalId, dateKey) => {
         if (!dateKey) return;
+
+        let syncPayload: {
+          challengeId: string;
+          dateKey: string;
+          completed: boolean;
+        } | null = null;
+
         set((state) => {
           const isMonthKey = dateKey.length === 7; // ej. "2026-12"
           const targetDayKey = isMonthKey ? `${dateKey}-01` : dateKey;
+
           // 1. Actualizar dailyLogs
           const prevLogs = { ...(state.dailyLogs || {}) };
           const prevList = prevLogs[targetDayKey] || [];
@@ -249,6 +259,8 @@ export const useNemiStore = create<NemiState>()(
                   k.startsWith(dateKey) && prevLogs[k]?.includes(subGoalId),
               )
             : prevList.includes(subGoalId);
+
+          const isNowDone = !existsInLog;
 
           if (isMonthKey) {
             if (existsInLog) {
@@ -273,6 +285,16 @@ export const useNemiStore = create<NemiState>()(
               ...g,
               subGoals: g.subGoals.map((s) => {
                 if (s.id !== subGoalId) return s;
+
+                // Si esta submeta está ligada a un reto compartido, preparamos el sync
+                if ((s as any).sharedChallengeId) {
+                  syncPayload = {
+                    challengeId: (s as any).sharedChallengeId,
+                    dateKey: targetDayKey,
+                    completed: isNowDone,
+                  };
+                }
+
                 const dates = s.completedDates || [];
 
                 if (isMonthKey || s.frequency === "monthly") {
@@ -317,6 +339,13 @@ export const useNemiStore = create<NemiState>()(
             goals: nextGoals,
           };
         });
+
+        // 3. Sincronizar con Supabase en segundo plano si es compartida
+        if (syncPayload) {
+          syncChallengeCheckin(syncPayload).catch(() => {
+            // Silencioso si no hay conexión o sesión activa
+          });
+        }
       },
 
       toggleSubGoalForToday: (goalId, subGoalId) => {

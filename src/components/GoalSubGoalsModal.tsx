@@ -1,13 +1,7 @@
+import { goalSubGoalsModalStyles as s } from "@/styles/goalSubGoalsModal";
 import { X } from "lucide-react-native";
 import { useMemo } from "react";
-import {
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useT } from "../i18n";
 import { useNemiStore } from "../store/useNemiStore";
 import { GitHubGrid, GridDay } from "./GithubGrid";
@@ -213,7 +207,7 @@ export function GoalSubGoalsModal({ visible, goalId, onClose }: Props) {
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ gap: 12, paddingBottom: 24 }}
+            contentContainerStyle={s.scrollContent}
           >
             {subGrids.length === 0 ? (
               <Text style={s.emptyText}>
@@ -236,15 +230,21 @@ export function GoalSubGoalsModal({ visible, goalId, onClose }: Props) {
                     scheduledCount > 0
                       ? Math.round((doneCount / scheduledCount) * 100)
                       : 0;
+                  const sharedPrefix = subGoal.sharedChallengeId
+                    ? isEn
+                      ? "🔗 Shared · "
+                      : "🔗 Compartida · "
+                    : "";
 
                   return (
                     <GitHubGrid
                       key={subGoal.id}
                       title={subGoal.title}
                       subtitle={
-                        mode === "monthly"
+                        sharedPrefix +
+                        (mode === "monthly"
                           ? `${doneCount}/12 ${isEn ? "months" : "meses"} · ${pct}%`
-                          : `${doneCount}/${scheduledCount} ${isEn ? "days" : "días"} · ${pct}%`
+                          : `${doneCount}/${scheduledCount} ${isEn ? "days" : "días"} · ${pct}%`)
                       }
                       mode={mode}
                       rowLabels={rowLabels}
@@ -265,59 +265,3 @@ export function GoalSubGoalsModal({ visible, goalId, onClose }: Props) {
     </Modal>
   );
 }
-
-const s = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: "#F8F9FA",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    maxHeight: "85%",
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#D1D5DB",
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 14,
-    gap: 12,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#0B0B0D",
-  },
-  subtitle: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#6B7280",
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyText: {
-    textAlign: "center",
-    color: "#6B7280",
-    fontSize: 13,
-    paddingVertical: 24,
-  },
-});

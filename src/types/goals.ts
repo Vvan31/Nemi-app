@@ -11,6 +11,8 @@ export interface SubGoal {
   startDate?: string; // 'YYYY-MM-DD'
   endDate?: string; // 'YYYY-MM-DD'
   completedDates?: string[]; // ['2027-01-12']
+  sharedChallengeId?: string;
+  sharedInviteCode?: string;
 }
 
 export interface PrimaryGoal {
